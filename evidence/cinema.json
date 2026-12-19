@@ -1,0 +1,285 @@
+{
+  "cases": [
+    {
+      "key": "duel",
+      "original": {
+        "id": "duel-desktop",
+        "status": "oversold",
+        "expected": 1,
+        "actual": 2,
+        "qty": 1,
+        "steps": [
+          {
+            "action": "1 available",
+            "confirmation": null,
+            "orders": 0
+          },
+          {
+            "action": "Buyer A",
+            "confirmation": "Confirmed · $18",
+            "orders": 2
+          },
+          {
+            "action": "Buyer B",
+            "confirmation": "Confirmed · $18",
+            "orders": 2
+          }
+        ],
+        "receipts": [
+          {
+            "id": "A",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $18"
+          },
+          {
+            "id": "B",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $18"
+          }
+        ],
+        "actualTotal": 36,
+        "expectedTotal": 18
+      },
+      "repair": {
+        "id": "duel-desktop",
+        "status": "pass",
+        "expected": 1,
+        "actual": 1,
+        "qty": 1,
+        "steps": [
+          {
+            "action": "1 available",
+            "confirmation": null,
+            "orders": 0
+          },
+          {
+            "action": "Buyer A",
+            "confirmation": "Sold out",
+            "orders": 1
+          },
+          {
+            "action": "Buyer B",
+            "confirmation": "Confirmed · $18",
+            "orders": 1
+          }
+        ],
+        "receipts": [
+          {
+            "id": "A",
+            "state": "sold-out",
+            "confirmation": "Sold out"
+          },
+          {
+            "id": "B",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $18"
+          }
+        ],
+        "actualTotal": 18,
+        "expectedTotal": 18
+      }
+    },
+    {
+      "key": "max",
+      "original": {
+        "id": "max-desktop",
+        "status": "duplicate",
+        "expected": 1,
+        "actual": 2,
+        "qty": 1,
+        "steps": [
+          {
+            "action": "navigate",
+            "confirmation": "",
+            "orders": 0
+          },
+          {
+            "action": "double",
+            "confirmation": "Order Confirmed: 1 ticket for $18",
+            "orders": 2
+          }
+        ],
+        "actualTotal": 36,
+        "expectedTotal": 18
+      },
+      "repair": {
+        "id": "max-desktop",
+        "status": "pass",
+        "expected": 1,
+        "actual": 1,
+        "qty": 1,
+        "steps": [
+          {
+            "action": "navigate",
+            "confirmation": "",
+            "orders": 0
+          },
+          {
+            "action": "double",
+            "confirmation": "Order Confirmed: 1 ticket for $18",
+            "orders": 1
+          }
+        ],
+        "actualTotal": 18,
+        "expectedTotal": 18
+      }
+    },
+    {
+      "key": "david",
+      "original": {
+        "id": "david-desktop",
+        "status": "duplicate",
+        "expected": 1,
+        "actual": 2,
+        "qty": 1,
+        "steps": [
+          {
+            "action": "Book · offline",
+            "confirmation": "Connection lost · Retry",
+            "orders": 1
+          },
+          {
+            "action": "Retry",
+            "confirmation": "Confirmed · $18",
+            "orders": 2
+          }
+        ],
+        "receipts": [
+          {
+            "id": "A",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $18"
+          }
+        ],
+        "actualTotal": 36,
+        "expectedTotal": 18
+      },
+      "repair": {
+        "id": "david-desktop",
+        "status": "pass",
+        "expected": 1,
+        "actual": 1,
+        "qty": 1,
+        "steps": [
+          {
+            "action": "Book · offline",
+            "confirmation": "Connection lost · Retry",
+            "orders": 1
+          },
+          {
+            "action": "Retry",
+            "confirmation": "Confirmed · $18",
+            "orders": 1
+          }
+        ],
+        "receipts": [
+          {
+            "id": "A",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $18"
+          }
+        ],
+        "actualTotal": 18,
+        "expectedTotal": 18
+      }
+    },
+    {
+      "key": "eve",
+      "original": {
+        "id": "eve-desktop",
+        "status": "wrong-price",
+        "expected": 1,
+        "actual": 1,
+        "qty": 3,
+        "steps": [
+          {
+            "action": "Apply GROUP at 2",
+            "confirmation": null,
+            "orders": 0
+          },
+          {
+            "action": "Select 3 tickets",
+            "confirmation": null,
+            "orders": 0
+          },
+          {
+            "action": "Book",
+            "confirmation": "Confirmed · $54",
+            "orders": 1
+          }
+        ],
+        "receipts": [
+          {
+            "id": "A",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $54"
+          }
+        ],
+        "actualTotal": 54,
+        "expectedTotal": 48
+      },
+      "repair": {
+        "id": "eve-desktop",
+        "status": "pass",
+        "expected": 1,
+        "actual": 1,
+        "qty": 3,
+        "steps": [
+          {
+            "action": "Apply GROUP at 2",
+            "confirmation": null,
+            "orders": 0
+          },
+          {
+            "action": "Select 3 tickets",
+            "confirmation": null,
+            "orders": 0
+          },
+          {
+            "action": "Book",
+            "confirmation": "Confirmed · $48",
+            "orders": 1
+          }
+        ],
+        "receipts": [
+          {
+            "id": "A",
+            "state": "confirmed",
+            "confirmation": "Confirmed · $48"
+          }
+        ],
+        "actualTotal": 48,
+        "expectedTotal": 48
+      }
+    }
+  ],
+  "run": {
+    "jobs": 29445,
+    "elapsedMs": 21900243.848458,
+    "failed": 0,
+    "families": {
+      "retry": 7362,
+      "race": 7361,
+      "outage": 7361,
+      "price": 7361
+    },
+    "scan": {
+      "total": 30,
+      "passed": 13,
+      "failed": 17,
+      "extraDollars": 300
+    },
+    "after": {
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "extraDollars": 0
+    },
+    "unseen": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "extraDollars": 0
+    }
+  }
+}

@@ -21,6 +21,8 @@ export async function runCrew(ledger, operations) {
       tool({
         name,
         description: name,
+        // Each survey job and guest call has a durable receipt. Resume from the saved counter.
+        annotations: { idempotent: name === 'survey' },
         inputSchema: {},
         execute: async () => ledger.once('tool:' + name, () => operations[name]()),
       }),

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Replay an overnight browser test that sold one seat twice. See how the same two tabs lost a task in TodoMVC."
+    />
+    <title>Ghost User · Morning report</title>
+    <link rel="icon" href="ghost.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="results.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="./"><img alt="" width="36" height="38" src="ghost.svg" />Ghost User</a>
+        <span class="slash">/</span><span class="subtitle">Morning report</span>
+        <button id="evidence" class="outline">
+          Run evidence
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" /></svg>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="meta">
+        <span class="dot"></span>Shift complete <span class="spacer"></span><time>19 Dec 2026</time
+        ><span class="period">15:03 – 21:09 UTC</span>
+      </div>
+      <section class="stats" aria-label="Overnight cinema results">
+        <div><span>Active testing</span><b id="duration">6h 05m</b></div>
+        <div><span>Browser journeys</span><b id="jobs">29,445</b></div>
+        <div>
+          <span>Original failures</span><b id="failed">17 <i>/ 30</i></b>
+        </div>
+        <div>
+          <span>After repair</span><b id="passed">45 <i>/ 45</i></b>
+        </div>
+        <div class="activity">
+          <svg
+            id="chart"
+            viewBox="0 0 180 42"
+            role="img"
+            aria-label="Browser journeys completed in successive six-minute intervals"
+          ></svg
+          ><span>Journeys over time</span>
+        </div>
+      </section>
+      <div class="workspace">
+        <aside>
+          <h2>Case files</h2>
+          <div class="group">Luna cinema</div>
+          <div id="cinema" class="list"></div>
+          <div class="group">Independent app</div>
+          <div id="independent" class="list"></div>
+          <p class="sideNote">
+            Same test, different app. See what happens when two tabs write to the same list.
+          </p>
+        </aside>
+        <section class="viewer" aria-labelledby="title">
+          <div class="overline">
+            <span id="number">CASE 01</span><span id="appname">LUNA CINEMA</span
+            ><span id="badge">OVERSOLD</span>
+          </div>
+          <h1 id="title">One seat. Two confirmations.</h1>
+          <p id="story">Ivy and Ali book the last seat at the same time. Both get a receipt.</p>
+          <div class="stage" id="stage">
+            <div id="options" role="group" aria-label="Compare recorded outcomes"></div>
+            <div id="scene" aria-live="polite"></div>
+            <div id="summary"></div>
+          </div>
+          <div class="transport">
+            <button id="play">
+              <span id="symbol" aria-hidden="true"></span><span id="playText">Replay</span>
+            </button>
+            <div id="track" aria-label="Recorded steps"></div>
+          </div>
+          <div class="detail">
+            <span class="indicator"></span>
+            <div>
+              <h3 id="lesson">What went wrong</h3>
+              <p id="why"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>Recorded in Chromium · Simulated purchases</span
+        ><button id="method">How the tests work</button>
+      </footer>
+    </main>
+    <dialog id="drawer" aria-labelledby="dialogTitle">
+      <form method="dialog"><button aria-label="Close dialog">×</button></form>
+      <h2 id="dialogTitle">Run evidence</h2>
+      <section id="details"></section>
+    </dialog>
+  </body>
+</html>
