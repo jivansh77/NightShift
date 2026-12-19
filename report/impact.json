@@ -1,4 +1,4 @@
-export const impact = {
+{
   "digest": "249766300eb2ca9e3e42f99af7f13b1f95a9e47c5ee490c1c5f3e6ff2b94ff56",
   "runs": 90,
   "ranking": [
@@ -397,4 +397,4 @@ export const impact = {
       "meanAbsolute": 0
     }
   ]
-};
+}

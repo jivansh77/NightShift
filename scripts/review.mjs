@@ -1,3 +1,4 @@
+import { startShift } from '../src/start.mjs';
 import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -17,8 +18,7 @@ const root = runPath(id);
 const git = (...args) => execFileSync('/usr/bin/git', args, { encoding: 'utf8' }).trim();
 if (git('status', '--porcelain')) throw Error('Start with a clean checkout');
 const base = git('rev-parse', 'HEAD');
-if (!existsSync(root + '/report.json'))
-  execFileSync(process.execPath, ['src/shift.mjs', '--live', '--id', id], { stdio: 'inherit' });
+if (!existsSync(root + '/report.json')) await startShift({ id, live: true });
 const ledger = new Ledger(root);
 const digest = (code) => createHash('sha256').update(code).digest('hex');
 function rebuild() {

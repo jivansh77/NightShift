@@ -1,4 +1,4 @@
-export const recordings = {
+{
   "digest": "b2aa56db3a16ff04ef3b14597bbe6a903bd9f517555865d11656e757c53fc1e9",
   "original": {
     "rules": {
@@ -80,4 +80,4 @@ export const recordings = {
       }
     ]
   }
-};
+}

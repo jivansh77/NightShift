@@ -87,10 +87,7 @@ async function record(name, script) {
 try {
   await record('original', read('fixture/book.js'));
   await record('repaired', candidate);
-  writeFileSync(
-    'report/recordings.js',
-    'export const recordings = ' + JSON.stringify(recordings, null, 2) + ';\n',
-  );
+  writeFileSync('report/recordings.json', JSON.stringify(recordings, null, 2) + '\n');
 } finally {
   await browser.close();
 }
