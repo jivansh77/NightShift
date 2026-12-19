@@ -73,8 +73,48 @@ Omega runs the initial test and both refresh controls. With `npm run field -- --
 
 [The hosted report](https://ghost-user-nightshift.vercel.app/) is a static replay. It combines four desktop examples from the original cinema run with a later, independent two-tab test. Download the underlying results from **Run evidence**. Replay timing is illustrative. The evidence records the actual shift timestamps.
 
-Run `npm run report-data` to recreate `report/results.js` from the reviewed snapshots in `evidence/`. This checks the overnight log and the recorded outcomes. Serve only the `report/` folder, for example with `python3 -m http.server 3145 --bind 127.0.0.1 --directory report`. The Vercel production deployment uses that folder and no build step. It has no backend, API keys or access to run directories. Changes to the repository don't automatically redeploy it.
+Run `npm run report-data` to recreate `report/results.js` from the reviewed snapshots in `evidence/`. This checks the overnight log and the recorded outcomes. Serve only the `report/` folder, for example with `npx http-server report -a 127.0.0.1 -p 3145`. The Vercel production deployment uses that folder and no build step. It has no backend, API keys or access to run directories. Changes to the repository don't automatically redeploy it.
 
 ## Recover an interrupted survey
 
 Run the original command again with the same ID, options and source. Omega can restart the survey tool. The local ledger keeps completed jobs and paid calls. A browser action interrupted before its result is saved may run again in a fresh test context. Check the event log for `resumed` before describing a run as uninterrupted. `node --test test/survey.test.mjs` kills a workflow during a simulated survey to exercise this path.
+
+## Check your own staging app
+
+Use a disposable app you own or have permission to test. These checks really click buttons and create records. Use test data and turn off payments and notifications. A fresh browser context isolates local storage. It cannot undo server writes.
+
+```sh
+npm run probe -- --id notes --authorized --url http://localhost:4000 --expect "Both tasks should survive two tabs"
+npm run probe -- --id shop --authorized --url http://localhost:4001 --expect "Only one order on retry" --storage orders
+```
+
+The wording selects one of two checks by keyword. The list check looks for a text field and an add button or Enter. It reopens the list after two tabs write to it, then repeats with each tab refreshed in turn. Use `--input`, `--button` and `--items` for CSS selectors if discovery fails. The order check compares a single click, a double click and a reload with retry. Give it a localStorage array key or `--items` matching one element per saved order. This assumes a retry is the same purchase. Zero observed records is inconclusive. Adjust `--settle` in milliseconds for slower pages.
+
+The runner accepts HTTPS or local HTTP, uses a fresh signed-out browser and blocks cross-origin requests, service workers and sockets. Use an app that works without external assets. The JSON in `runs/<id>/probe.json` records the origin, expectation and observations. A failed or inconclusive check exits nonzero.
+
+## Reduce a failure
+
+```sh
+npm run minimize -- --id shortest
+node --test runs/shortest/regression.test.mjs
+CHECKOUT=fixture/reference.js node --test runs/shortest/regression.test.mjs
+```
+
+The first test should fail on the original. The second should pass. With no options it reads the first recorded guest duplicate. Add `--from matinee --guest 0` to use a live survey. For up to ten actions, the reducer searches shorter subsequences first and preserves intentional purchases. It confirms the winning trace twice and writes rejected attempts to `minimal.json`.
+
+## Open a repair for review
+
+```sh
+npm run review -- --id matinee
+npm run review -- --id matinee --publish
+```
+
+Start on clean, current main. A new ID runs a live shift and can consume model quota. A completed live run reuses its candidate. The runner reconstructs the allowed edit, checks its digest and replays the standard and unseen checks. Results are cached per base and candidate. Only `--publish` pushes a separate repair branch to origin and opens a PR against jivansh77/NightShift. It needs Git push access and authenticated GitHub API access via the environment or GITHUB_TOKEN.
+
+The PR waits for SonarQube on its head commit. A failed check with annotations on the checkout can trigger one Tirion revision, limited to two safe guard rewrites. Any change must pass the browser checks again. Unsupported issues, missing checks and failures hold the repair. Inspect `runs/<id>/review.json` and rerun the command after a timeout. The runner never merges.
+
+## Repeat the measurements
+
+Extended shifts add a targeted probe before each four-case rotation based on the largest failure proportion from the last 20 baseline scans. SQLite stores aggregate counts by family and run ID in separate live and offline histories under runs. A resumed shift retains its original plan.
+
+`npm run impact` measures 90 fresh sessions and updates the playground ranking. The dollar column shows the largest observed difference for that row. Ranking uses the average absolute difference across attempts. `npm run record -- --id matinee` needs a verified Tirion repair and /usr/bin/ffmpeg with H.264 support. It samples both Chromium windows and the shared order list together, encoding six frames per playback second. For seeking, serve the report with HTTP range support, for example `npx http-server report -a 127.0.0.1`.
