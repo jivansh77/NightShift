@@ -38,7 +38,7 @@ The report is served locally on port 3000. You can also open `runs/walkthrough/i
 
 Playwright intercepts the fixture requests locally. Repeat purchases share browser storage between tabs of one fresh context. The other journeys use a fresh in-memory reservation service. For a race, two separate browser contexts reach a barrier after reading availability. The service can check the original snapshot or check inventory at the point it writes the order. This models a specific concurrency bug in one process. It does not connect to production shops, databases or payment processors.
 
-The default run uses a checked-in reference patch, explicitly marked offline. The browser interactions and assertions still execute. For a live run install the [Tirion CLI](https://www.tirioncode.com/docs/) and bind a Gemini credential securely as `GEMINI_API_KEY`. Numbered bindings 1–6 are supported, with `GHOST_KEY` selecting a slot. Never commit a credential. A shared project may have one quota across all its keys.
+The default run uses a checked-in reference patch, explicitly marked offline. The browser interactions and assertions still execute. For a live run install the [Tirion CLI](https://www.tirioncode.com/docs/) at `~/.local/bin/tirion` and bind a Gemini credential securely as `GEMINI_API_KEY`. Numbered bindings 1–6 are supported, with `GHOST_KEY` selecting a slot. Never commit a credential. A shared project may have one quota across all its keys.
 
 ```sh
 npm run shift -- --id live-check --live

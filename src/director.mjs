@@ -1,3 +1,4 @@
+import { unfence } from './boundary.mjs';
 import { consult } from './tirion.mjs';
 import { join } from 'node:path';
 
@@ -5,12 +6,7 @@ const purchases = new Set(['buy', 'double', 'retry']);
 const actions = new Set([...purchases, 'reload', 'twin', 'again']);
 
 export function decode(text) {
-  const data = JSON.parse(
-    text
-      .trim()
-      .replace(/^```json\s*/, '')
-      .replace(/\s*```$/, ''),
-  );
+  const data = JSON.parse(unfence(text));
   if (
     typeof data.name !== 'string' ||
     data.name.length > 30 ||

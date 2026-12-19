@@ -1,3 +1,4 @@
+import { unfence } from './boundary.mjs';
 import { parse } from 'acorn';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,10 +14,7 @@ function identifier(node, allowed) {
 // Accept only a single field lookup and early return. Reconstruct approved syntax
 // from the tree so no model-provided text ever runs directly.
 export function constrainedFix(source, answer) {
-  const code = answer
-    .trim()
-    .replace(/^```(?:js|javascript)?\s*/, '')
-    .replace(/\s*```$/, '');
+  const code = unfence(answer);
   const { body } = parse(code, { ecmaVersion: 2022, allowReturnOutsideFunction: true });
   const [decl, cond] = body;
   const binding = decl?.declarations?.[0];
@@ -70,13 +68,7 @@ export function constrainedFix(source, answer) {
 }
 
 function parseProposal(text) {
-  const proposal = JSON.parse(
-    text
-      .trim()
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```$/, ''),
-  );
-  return proposal;
+  return JSON.parse(unfence(text));
 }
 
 // A revision has authority only over fields whose own retests failed.

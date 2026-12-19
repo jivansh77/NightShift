@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -39,7 +40,7 @@ session_cost_cap_usd=0.5`;
   }
 
   const env = {
-    PATH: process.env.PATH,
+    PATH: '/usr/bin:/bin',
     HOME: process.env.HOME,
     LANG: process.env.LANG,
     HTTPS_PROXY: process.env.HTTPS_PROXY,
@@ -75,7 +76,7 @@ session_cost_cap_usd=0.5`;
   ];
 
   return new Promise((resolvePromise) => {
-    const child = spawn('tirion', args, {
+    const child = spawn(resolve(homedir(), '.local/bin/tirion'), args, {
       cwd: dir,
       env,
       detached: true,

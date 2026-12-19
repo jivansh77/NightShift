@@ -42,7 +42,7 @@ export function readGate(sha) {
   }
   try {
     const url = `https://api.github.com/repos/jivansh77/NightShift/commits/${sha}/check-runs?per_page=100`;
-    const output = execFileSync('curl', ['-q', '-s', '-S', '-f', url], {
+    const output = execFileSync('/usr/bin/curl', ['-q', '-s', '-S', '-f', url], {
       encoding: 'utf8',
       maxBuffer: 1024 * 1024 * 10,
       timeout: 10000,
