@@ -52,6 +52,7 @@ test('recovery mechanism test', async (t) => {
       'tool:trial',
       'agent:reviewer',
       'tool:verify',
+      'tool:quality',
       'tool:publish',
     ]) {
       assert.equal(events.filter((e) => e.kind === 'started' && e.data.key === key).length, 1, key);
@@ -87,6 +88,7 @@ test('recovery mechanism test', async (t) => {
     assert.equal(report.scan.rows.find((r) => r.id === 'david-desktop').steps[0].orders, 1);
     assert.equal(report.scan.rows.find((r) => r.id === 'cam-desktop').steps[0].orders, 0);
     assert.equal(report.verification.status, 'verified');
+    assert.equal(report.gate.status, 'blocked');
     assert.equal(report.verification.unseen.counts.passed, 15);
     assert.ok(
       report.scan.rows.some((row) => row.status === 'duplicate'),

@@ -20,3 +20,6 @@
 {"at": "2026-12-19T10:02:03.267000+00:00", "session": "sess_2d4dfe2fa89d0e23", "tool": "write_file", "path": "cases.mjs", "after_sha256": "01e62908bfe93b1fc19dc08c7d1c29a42db06a1d2a59265a467033a1ae9d027f"}
 {"at": "2026-12-19T10:02:11.351000+00:00", "session": "sess_334af15d913c3837", "tool": "write_file", "path": "play.mjs", "after_sha256": "253465a1e7720032418a0830a1845f0d7b1460fdd65c691c3edc5b366cef20df"}
 {"at": "2026-12-19T10:04:08.582000+00:00", "session": "sess_3c99b2c884fab949", "tool": "write_file", "path": "tests/policies.test.mjs", "after_sha256": "6ea99a6633e595262b2a27252458826c2200416eb4d3927222bf7f85c43e0804"}
+{"at": "2026-12-19T21:15:41.796000+00:00", "session": "sess_f89c5e23dc2b1e8d", "tool": "write_file", "path": "guest-plan.mjs", "after_sha256": "48590fe092354e6efcf7e461914a817d9c61274091b32281a53ebee73e1d1736"}
+{"at": "2026-12-19T21:15:43.194000+00:00", "session": "sess_7bc1e04876a9fa8c", "tool": "write_file", "path": "evidence.mjs", "after_sha256": "d43be7d06d08c62f37ab90b637cd4a3b85455ff0c5ac803c1b752e3e0bfa3f91"}
+{"at": "2026-12-19T21:18:42.073000+00:00", "session": "sess_134b7a4fa9eda3ce", "tool": "write_file", "path": "approval.mjs", "after_sha256": "2265fbe86d4901afa4cdc93ee960784bf26586c1687b924dc73d70facae92f7e"}

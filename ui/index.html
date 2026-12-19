@@ -583,8 +583,13 @@
       for (const guest of explore?.guests ?? []) {
         const line = document.createElement('p');
         line.textContent = guest.scenario
-          ? guest.scenario.name + ' · ' + guest.scenario.story + ' · ' + guest.verdict
-          : 'Guest journey held for review';
+          ? guest.scenario.name +
+            ' · ' +
+            guest.scenario.story +
+            ' · ' +
+            (guest.before ? 'Original ' + guest.before.status + ' / Patch ' : '') +
+            guest.verdict
+          : 'Guest journey held · ' + guest.reason;
         get('extra').append(line);
       }
       for (const ev of events.filter((e) =>
