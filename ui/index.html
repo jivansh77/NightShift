@@ -546,8 +546,11 @@
         const before = scan.rows.find((r) => r.id === current);
         const after = v.after?.rows.find((r) => r.id === current);
         for (const key of ['desktop', 'phone']) get(key).setAttribute('aria-pressed', key === device);
-        for (const b of get('people').children)
+        for (const b of get('people').children) {
           b.setAttribute('aria-pressed', b.dataset.user === profile);
+          const trace = scan.rows.find((r) => r.id === b.dataset.user + '-' + device);
+          b.lastElementChild.textContent = trace.status;
+        }
         fill(
           'who',
           before.name + ' wanted ' + before.expected + (before.expected === 1 ? ' order' : ' orders'),
