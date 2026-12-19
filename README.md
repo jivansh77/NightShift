@@ -6,6 +6,14 @@ Ghost User runs a local cinema checkout in Chromium, compares receipts to stored
 
 Built with Tirion and Omega. Codex helped with research, integration, interface design, debugging and validation.
 
+## Inspect a live rehearsal
+
+![Ghost User report showing the same customer journey before and after the proposed change](evidence/morning.png)
+
+In the [recovery run](evidence/recovery.jsonl) the supervisor killed the process after both live agent calls. Event 40 records the restart at verification. The original fixture failed 9 of 14 journeys. The candidate passed all 14 retests and seven new paths. Phone and desktop results can differ when the confirmation changes the layout between clicks. This short run tests recovery only. It is separate from the unattended run.
+
+The [Tirion development record](evidence/tirion.jsonl) lists successful file writes from selected build sessions. Digests describe those intermediate writes before integration, review and formatting. The launch script, browser driver, store, personas and overnight exploration were developed in those sessions. The proposed repair is isolated on the [review branch](https://github.com/jivansh77/NightShift/tree/review/ghost-user-retry). Use the feature branch to reproduce the original failure.
+
 ## Run a rehearsal
 
 Use Linux with Node 22.18+ and Chromium. We tested Node 24.22.3. Set `CHROMIUM_PATH` if your executable is outside `/usr/bin/chromium`.
