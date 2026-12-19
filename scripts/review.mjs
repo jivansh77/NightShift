@@ -23,6 +23,8 @@ const ledger = new Ledger(root);
 const digest = (code) => createHash('sha256').update(code).digest('hex');
 function rebuild() {
   const result = ledger.get('tool:verify');
+  if (ledger.get('explore')?.failed > 0 || !ledger.get('tool:publish'))
+    throw Error('Incomplete shift or failed extended checks');
   if (!ledger.get('config')?.live || result?.source !== 'Tirion' || result.status !== 'verified')
     throw Error('Only verified live runs can be published');
   const original = ledger.get('agent:engineer').text;

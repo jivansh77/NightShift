@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ghost User · Checkout playground</title>
+    <link rel="icon" href="ghost.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="top wrap">
+        <a class="brand" href="./"><img alt="" width="36" height="38" src="ghost.svg" />Ghost User</a
+        ><span class="slash">/</span><span class="subtitle">Playground</span
+        ><a class="outline" href="./">Morning report →</a>
+      </div>
+    </header>
+    <main class="wrap lab">
+      <div class="intro">
+        <div>
+          <small>Luna cinema &nbsp; / &nbsp; Live experiment</small>
+          <h1>Can you break the checkout?</h1>
+          <p>Run the original and repaired checkout side by side. Everything stays in your browser.</p>
+        </div>
+        <a href="#footage">Watch the browser recording ↓</a>
+      </div>
+      <section class="bench" aria-label="Experiment settings and results">
+        <div class="modes" role="group" aria-label="Choose a scenario">
+          <button data-case="race" aria-pressed="true">Last seat</button>
+          <button data-case="outage" aria-pressed="false">Lost connection</button>
+          <button data-case="price" aria-pressed="false">Group discount</button>
+        </div>
+        <div class="setup">
+          <p id="hint"></p>
+          <div id="fields"></div>
+          <button id="run">Run both checkouts →</button>
+        </div>
+        <div id="receipts" aria-live="polite"></div>
+        <div class="outcome">
+          <span id="verdict"></span><button id="download">Download run ↓</button>
+        </div>
+      </section>
+      <section id="footage" class="panel">
+        <div class="heading">
+          <div>
+            <small>Recorded in Chromium &nbsp; / &nbsp; 6 frames per second</small>
+            <h2>Two windows, one seat</h2>
+          </div>
+          <div class="modes" role="group" aria-label="Choose recording">
+            <button data-video="original" aria-pressed="true">Original</button
+            ><button data-video="repaired" aria-pressed="false">Repair</button>
+          </div>
+        </div>
+        <p>
+          Buyer A is on the left. Buyer B is on the right. Scrub through the booking to see what the
+          cinema saved.
+        </p>
+        <video
+          id="clip"
+          controls
+          playsinline
+          muted
+          preload="auto"
+          aria-label="Two buyers request the last ticket"
+          aria-describedby="transcript"
+        ></video>
+        <div id="saved"></div>
+        <p id="transcript"></p>
+      </section>
+      <section class="panel">
+        <small id="sample"></small>
+        <h2>Which bug costs the most?</h2>
+        <p>
+          Three fresh browser sessions per scenario and device on the original checkout. Ranked by
+          average absolute difference from the expected total, including passes. Amounts are simulated. A
+          repeat rate here doesn’t predict real customer traffic.
+        </p>
+        <div id="ranking"></div>
+        <button id="more"></button>
+      </section>
+    </main>
+  </body>
+</html>

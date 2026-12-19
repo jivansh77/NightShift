@@ -1,6 +1,6 @@
 # Ghost User
 
-[Replay the morning report](https://ghost-user-nightshift.vercel.app/) · [See the lost task in TodoMVC](https://ghost-user-nightshift.vercel.app/#todos)
+[Try the checkout](https://ghost-user-nightshift.vercel.app/lab.html) · [Replay the morning report](https://ghost-user-nightshift.vercel.app/) · [See the lost task in TodoMVC](https://ghost-user-nightshift.vercel.app/#todos)
 
 Ivy and Ali both got an $18 ticket. The cinema had one seat left.
 
@@ -27,6 +27,14 @@ We ran it twice more, changing which tab refreshed just before B saved.
 The second tab can overwrite a change it never saw. Refreshing it helps explain the loss. We left the upstream code untouched.
 
 [See the six recorded traces](evidence/field.json) or run `npm run field` after installation. The [browser test](field/two-tabs.mjs) is shared. Each [adapter](field/adapters.mjs) tells it how to save an item and which records should survive. The cinema has a repair workflow. The TodoMVC experiment stops at diagnosis.
+
+## What happens if you change the rules?
+
+[Give the cinema two seats](https://ghost-user-nightshift.vercel.app/lab.html). Both buyers should get tickets. Switch to **Lost connection** and move the interruption from after the save to before it. The customer sees the same error either way.
+
+The playground runs the [same reservation service](report/office.mjs) as the browser tests. The two videos below the controls show the actual browser sessions for the last seat. In a separate repeatability check, we ran 30 scenarios three times each. Several phone retries added an extra $36 every time. Those are simulated ticket totals.
+
+For your own staging app, [run a probe](docs/running.md#check-your-own-staging-app) for lost list entries or duplicate orders. Only the cinema currently supports automatic repairs.
 
 ## Try it locally
 

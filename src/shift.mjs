@@ -17,6 +17,7 @@ function computeDigest() {
   const hash = createHash('sha256');
   const files = [
     'package-lock.json',
+    'report/office.mjs',
     ...globSync('src/*.mjs'),
     ...globSync('fixture/*'),
     'ui/index.html',
