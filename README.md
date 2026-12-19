@@ -1,5 +1,7 @@
 # Ghost User
 
+[Replay the morning report](https://ghost-user-nightshift.vercel.app/) · [See the lost task in TodoMVC](https://ghost-user-nightshift.vercel.app/#todos)
+
 Ivy and Ali both got an $18 ticket. The cinema had one seat left.
 
 Open either browser and the checkout looks fine. Put the two receipts next to the cinema’s booking records and you can see the same seat sold twice.
@@ -7,6 +9,24 @@ Open either browser and the checkout looks fine. Put the two receipts next to th
 We built Ghost User for [Night Shift](https://www.wemakedevs.org/hackathons/nightshift) to catch bugs like this while we sleep. It plays both customers in Chromium, checks what the cinema actually saved, then asks Tirion to fix the checkout and tries to break it again.
 
 ![Two confirmations for one seat in the original checkout. After the fix, one buyer sees Sold out.](evidence/morning.png)
+
+## What happens outside our cinema?
+
+We tried the same two-tab test on the [Knockout example from TodoMVC](https://github.com/tastejs/todomvc/tree/ff43b02e59dfa604386bb382034b2cd07c2bcd8a/examples/knockoutjs). Both tabs open an empty list. Tab A adds **Book venue**. We wait until the browser has saved it. Tab B adds **Send invites**. Close both tabs and reopen the list.
+
+Only **Send invites** is there.
+
+We ran it twice more, changing which tab refreshed just before B saved.
+
+| What we did | Cinema bookings after reopening | TodoMVC tasks after reopening |
+| --- | --- | --- |
+| Neither tab refreshed | Both | Send invites |
+| Refreshed A | Both | Send invites |
+| Refreshed B | Both | Book venue, Send invites |
+
+The second tab can overwrite a change it never saw. Refreshing it helps explain the loss. We left the upstream code untouched.
+
+[See the six recorded traces](evidence/field.json) or run `npm run field` after installation. The [browser test](field/two-tabs.mjs) is shared. Each [adapter](field/adapters.mjs) tells it how to save an item and which records should survive. The cinema has a repair workflow. The TodoMVC experiment stops at diagnosis.
 
 ## Try it locally
 
