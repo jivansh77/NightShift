@@ -11,6 +11,7 @@ export async function campaign(ledger, root, minutes, live) {
 
   const state = ledger.get('explore') || { jobs: 0, failed: 0, elapsedMs: 0, examples: [] };
   const verified = ledger.get('tool:verify')?.status === 'verified';
+  const original = readFileSync('fixture/book.js', 'utf8');
   const baseline = verified ? join(root, 'candidate.js') : 'fixture/book.js';
 
   const script = readFileSync(baseline, 'utf8');
@@ -31,9 +32,13 @@ export async function campaign(ledger, root, minutes, live) {
       const hour = Math.floor(state.elapsedMs / 3600000);
       const guest = live && state.guests.length <= hour ? await direct(ledger, root, hour, state) : null;
       const scenario = guest?.scenario ?? variation(n - state.guests.filter((g) => g.scenario).length);
-      let trace;
+      let trace, before;
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
+          if (guest?.scenario && verified && !before) {
+            const originalTrace = await replay(browser, scenario, original);
+            before = assess(scenario, originalTrace);
+          }
           trace = await replay(browser, scenario, script);
           break;
         } catch (error) {
@@ -46,7 +51,12 @@ export async function campaign(ledger, root, minutes, live) {
       const result = assess(scenario, trace);
 
       if (guest) {
-        const entry = { ...guest, verdict: guest.scenario ? result.status : null };
+        const entry = {
+          ...guest,
+          before,
+          result: guest.scenario ? result : undefined,
+          verdict: guest.scenario ? result.status : null,
+        };
         state.guests.push(entry);
         ledger.event('guest.result', entry);
       }
