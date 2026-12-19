@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.omega/
+.tirion/
+runs/
+coverage/
+*.log
+*.tmp
+.DS_Store
+playwright-report/
+test-results/

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna / Rooftop Cinema Booking</title>
+    <style>
+        body {
+            background-color: #2e1a47;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 { text-align: center; }
+        .hero {
+            height: 200px;
+            background: linear-gradient(to bottom, #1a0b2e, #4a148c);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .info { margin-bottom: 20px; }
+        .controls { display: flex; flex-direction: column; gap: 10px; }
+        button {
+            background-color: #ffeb3b;
+            color: #2e1a47;
+            border: none;
+            padding: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        #confirmation { margin-top: 20px; padding: 10px; border: 1px solid #4a148c; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Luna / Rooftop Cinema</h1>
+        <div class="hero">
+            <svg width="200" height="100" viewBox="0 0 200 100">
+                <rect x="0" y="50" width="200" height="50" fill="#1a0b2e" />
+                <circle cx="100" cy="30" r="20" fill="#ffeb3b" />
+                <path d="M0 60 L50 40 L100 60 L150 40 L200 60" stroke="#4a148c" fill="none" stroke-width="2"/>
+            </svg>
+        </div>
+        <div class="info">
+            <p><strong>Screening:</strong> Midnight Orbit</p>
+            <p><strong>Time:</strong> Friday 20:00</p>
+            <p><strong>Price:</strong> $18/ticket</p>
+        </div>
+        <div class="controls">
+            <label for="quantity">Quantity:</label>
+            <select id="quantity">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+            <button id="buy">Book tickets</button>
+            <button id="again">Back to listings</button>
+        </div>
+        <div role="status" id="confirmation"></div>
+    </div>
+    <script src="/book.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const intent = params.get('intent') || 'first';
+        const qty = params.get('qty');
+        if (qty) document.getElementById('quantity').value = qty;
+
+        document.getElementById('buy').onclick = () => {
+            const quantity = Number(document.getElementById('quantity').value);
+            const order = window.book({id: intent, quantity: quantity});
+            const conf = document.getElementById('confirmation');
+            conf.style.display = 'block';
+            conf.textContent = `Order Confirmed: ${order.quantity} tickets for $${order.total}`;
+        };
+        document.getElementById('again').onclick = () => window.location.href = '/?intent=second';
+    </script>
+</body>
+</html>
