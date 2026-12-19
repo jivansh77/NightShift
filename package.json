@@ -19,7 +19,8 @@
     "probe": "node scripts/probe.mjs",
     "review": "node scripts/review.mjs",
     "minimize": "node scripts/minimize.mjs",
-    "record": "node scripts/record.mjs"
+    "record": "node scripts/record.mjs",
+    "impact": "node scripts/impact.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
