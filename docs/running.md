@@ -71,13 +71,28 @@ Omega runs the initial test and both refresh controls. With `npm run field -- --
 
 ## Share the morning report
 
-[The hosted report](https://ghost-user-nightshift.vercel.app/) is a static replay. It combines four desktop examples from the original cinema run with a later, independent two-tab test. Download the underlying results from **Run evidence**. Replay timing is illustrative. The evidence records the actual shift timestamps.
+[The hosted report](https://ghost-user-nightshift.vercel.app/morning.html) is a static replay. It combines four desktop examples from the original cinema run with a later, independent two-tab test. Download the underlying results from **Run evidence**. Replay timing is illustrative. The evidence records the actual shift timestamps.
 
-Run `npm run report-data` to recreate `report/results.js` from the reviewed snapshots in `evidence/`. This checks the overnight log and the recorded outcomes. Serve only the `report/` folder, for example with `npx http-server report -a 127.0.0.1 -p 3145`. The Vercel production deployment uses that folder and no build step. It has no backend, API keys or access to run directories. Changes to the repository don't automatically redeploy it.
+Run `npm run report-data` to recreate `report/results.js` from the reviewed snapshots in `evidence/`. This checks the overnight log and the recorded outcomes. For a report-only preview use `npx http-server report -a 127.0.0.1 -p 3145`. The full site adds the hosted runner described below.
 
 ## Recover an interrupted survey
 
 Run the original command again with the same ID, options and source. Omega can restart the survey tool. The local ledger keeps completed jobs and paid calls. A browser action interrupted before its result is saved may run again in a fresh test context. Check the event log for `resumed` before describing a run as uninterrupted. `node --test test/survey.test.mjs` kills a workflow during a simulated survey to exercise this path.
+
+## Run a hosted check
+
+1. Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and paste the exact HTTPS page to test. The runner starts signed out. Use a disposable staging app with no real payments, notifications or sensitive data.
+2. Download **ghost-user.txt** from the form and publish it as a static file at the root of the staging domain. In a Vite or Next app, put the file in `public/` and redeploy. Opening `https://your-host/ghost-user.txt` should display just the verification line.
+3. Return in the same browser profile. Select one of the two expectations, choose visitors, select phone or desktop and confirm permission for test writes. For orders, provide a CSS selector matching each saved order or a localStorage array key. The key defaults to `orders`. For a list, ensure saved text appears on the page. The controls section accepts CSS overrides.
+4. Start the shift. Each result contains observed steps and screenshots. Select a visitor to replay it. Save the JSON before closing the tab or starting another run. Treat downloads as private. Remove the verification file to revoke new runs.
+
+The verification line binds the staging origin to a random value kept in the visitor’s browser. Only the hash goes in the public file. Each run verifies the file again before starting Chromium. Requests use a pinned public IPv4 address and TLS for the verified hostname. A session supports same-origin GET, HEAD and POST. Redirects, third-party origins, WebSockets and service workers are blocked. The runner does not forward browser cookies or login credentials. Use a directly accessible page without a query string or fragment. Use the CLI for localhost.
+
+The Vercel function streams step screenshots and results to the open page. It starts one fresh browser per run, closes it on completion and stops after about 46 seconds. It caps requests, response bytes and concurrent work per function instance. There is no hosted report database. The short hosted runs do not execute the overnight Omega and Tirion repair workflow or open PRs against visitor sites. Use the cinema workflow above to reproduce those steps.
+
+### Build the web deployment
+
+Run `npm ci --prefix web` and `npm test --prefix web` to exercise the serverless browser and ownership checks. Run `npm run build-web` from the repository root to assemble the allowlisted Vercel project under a fresh `runs/vercel-*` directory. Deploy only that directory, using Node 24, no framework or build command, `npm ci --omit=dev` for installation and `public` for output. No AI keys, run ledgers or user secrets are needed. The homepage is the runner. The recorded report lives at `/morning.html`, and the checkout simulator lives at `/lab.html`.
 
 ## Check your own staging app
 

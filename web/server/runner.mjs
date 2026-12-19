@@ -1,0 +1,131 @@
+import chromium from '@sparticuz/chromium';
+import { chromium as playwright } from 'playwright-core';
+import { probe, classify } from './connect.mjs';
+import { demoHtml } from './fixtures.mjs';
+import { PublicError, publicURL, verifiedSite } from './network.mjs';
+const choices = {
+  duplicate: [['buy'], ['double'], ['buy', 'reload', 'retry']],
+  list: [null, 'A', 'B'],
+};
+export function settings(data) {
+  if (!data || typeof data.expect !== 'string' || data.expect.length > 220)
+    throw new PublicError('Enter an expectation.');
+  let kind;
+  try {
+    kind = classify(data.expect);
+  } catch {
+    throw new PublicError(
+      'Choose one supported expectation. Try “both tasks survive two tabs” or “one order per retry”.',
+    );
+  }
+  if (data.kind && data.kind !== kind)
+    throw new PublicError('Your wording describes the other rule. Choose the matching rule above.');
+  const demo = data.demo === true;
+  const url = demo ? new URL('https://example.test/' + kind) : publicURL(data.url);
+  if (
+    !demo &&
+    (data.consent !== true || typeof data.secret !== 'string' || !/^[a-f0-9]{64}$/.test(data.secret))
+  )
+    throw new PublicError('Confirm you can run test writes on this site.');
+  const selected = data.plans;
+  if (
+    !Array.isArray(selected) ||
+    !selected.length ||
+    selected.length > 3 ||
+    selected.some((i) => ![0, 1, 2].includes(i))
+  )
+    throw new PublicError('Select at least one visitor.');
+  const plans = choices[kind].filter((_, index) => selected.includes(index));
+  const selectors = {};
+  for (const key of ['input', 'button', 'items', 'storage']) {
+    if (!data[key] || demo) continue;
+    if (typeof data[key] !== 'string' || data[key].length > 100 || data[key].includes('>>'))
+      throw new PublicError('Use a short CSS selector or storage key.');
+    selectors[key] = key === 'storage' ? data[key] : 'css=' + data[key];
+  }
+  return { kind, demo, url, plans, selectors };
+}
+let executable;
+async function launch() {
+  executable ??= chromium.executablePath();
+  return playwright.launch({
+    executablePath: await executable,
+    headless: true,
+    timeout: 13000,
+    args: [
+      '--no-zygote',
+      '--disable-gpu',
+      '--disable-webgl',
+      '--disable-quic',
+      '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+      '--proxy-server=http://127.0.0.1:1',
+      '--proxy-bypass-list=<-loopback>',
+      '--host-resolver-rules=MAP * ~NOTFOUND',
+    ],
+    env: {
+      PATH: '/usr/bin:/bin',
+      HOME: '/tmp',
+      LANG: 'en_US.UTF-8',
+      LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH,
+      FONTCONFIG_PATH: process.env.FONTCONFIG_PATH,
+    },
+  });
+}
+export async function run(data, emit, signal) {
+  const { demo, kind, url, plans, selectors } = settings(data);
+  emit({ type: 'phase', message: demo ? 'Preparing the sample app' : 'Checking site ownership' });
+  let handle;
+  if (demo) {
+    handle = (route) =>
+      route.request().url() === url.href
+        ? route.fulfill({ contentType: 'text/html', body: demoHtml(kind) })
+        : route.abort();
+  } else {
+    try {
+      handle = await verifiedSite(url, data.secret);
+    } catch (error) {
+      if (error instanceof PublicError) throw error;
+      throw new PublicError(
+        'Cannot verify this staging site. Check that /ghost-user.txt is public over HTTPS and has no redirect.',
+      );
+    }
+  }
+  if (signal.aborted) return;
+  emit({ type: 'phase', message: 'Starting a fresh Chromium browser' });
+  const browser = await launch();
+  const stop = () => browser.close().catch(() => {});
+  signal.addEventListener('abort', stop, { once: true });
+  try {
+    if (signal.aborted) return;
+    let index = 0;
+    await probe(browser, {
+      url: url.href,
+      authorized: true,
+      expect: data.expect,
+      plans,
+      ...selectors,
+      settle: demo ? 180 : 850,
+      viewport: data.mobile ? { width: 390, height: 640 } : { width: 800, height: 500 },
+      async mount(context) {
+        context.setDefaultTimeout(6500);
+        await context.routeWebSocket('**/*', (ws) => ws.close());
+        await context.route('**/*', (route) => handle(route).catch(() => route.abort().catch(() => {})));
+        context.on('page', (page) => page.on('popup', (popup) => popup.close().catch(() => {})));
+      },
+      onPlan(plan) {
+        emit({ type: 'plan', plan, index: index++ });
+      },
+      async observe(page, step) {
+        const jpg = await page.screenshot({ type: 'jpeg', quality: 65, timeout: 3500 });
+        emit({ type: 'frame', ...step, image: jpg.length <= 125000 ? jpg.toString('base64') : null });
+      },
+      onResult(result) {
+        emit({ type: 'result', result });
+      },
+    });
+    emit({ type: 'done' });
+  } finally {
+    signal.removeEventListener('abort', stop);
+    await stop();
+  }
+}
