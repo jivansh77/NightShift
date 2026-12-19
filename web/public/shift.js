@@ -1,4 +1,21 @@
-if (location.hash) location.replace('morning.html' + location.hash);
+// Only legacy case links on the original report should leave the runner.
+switch (location.hash) {
+  case '#duel':
+    location.replace('/morning.html#duel');
+    break;
+  case '#david':
+    location.replace('/morning.html#david');
+    break;
+  case '#eve':
+    location.replace('/morning.html#eve');
+    break;
+  case '#max':
+    location.replace('/morning.html#max');
+    break;
+  case '#todos':
+    location.replace('/morning.html#todos');
+    break;
+}
 const $ = (id) => document.getElementById(id);
 const text = (tag, value) => {
   const el = document.createElement(tag);
