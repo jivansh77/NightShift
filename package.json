@@ -20,7 +20,8 @@
     "review": "node scripts/review.mjs",
     "minimize": "node scripts/minimize.mjs",
     "record": "node scripts/record.mjs",
-    "impact": "node scripts/impact.mjs"
+    "impact": "node scripts/impact.mjs",
+    "build-web": "node scripts/build-web.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
