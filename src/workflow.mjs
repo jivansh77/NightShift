@@ -16,7 +16,7 @@ import {
 export async function runCrew(ledger, operations) {
   const tools = new ToolRegistry();
 
-  ['scout', 'trial', 'verify', 'survey', 'publish'].forEach((name) => {
+  ['scout', 'trial', 'verify', 'survey', 'quality', 'publish'].forEach((name) => {
     tools.register(
       tool({
         name,
@@ -74,6 +74,7 @@ export async function runCrew(ledger, operations) {
       agentStep('reviewer', reviewerSpec, { input: 'Review {{nodes.trial.content.status}}' }),
       toolStep('verify', 'verify', { arguments: {} }),
       toolStep('survey', 'survey', { arguments: {} }),
+      toolStep('quality', 'quality', { arguments: {} }),
       toolStep('publish', 'publish', { arguments: {} }),
       outputStep('final', { inputFrom: 'nodes.publish.content' }),
     ],
