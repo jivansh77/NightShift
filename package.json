@@ -15,7 +15,8 @@
     "evidence": "node scripts/evidence.mjs",
     "guests": "node scripts/replay-guests.mjs",
     "field": "node scripts/field.mjs",
-    "report-data": "node scripts/report-data.mjs"
+    "report-data": "node scripts/report-data.mjs",
+    "probe": "node scripts/probe.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
