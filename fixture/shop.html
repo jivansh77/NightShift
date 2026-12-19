@@ -1,91 +1,181 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Luna / Rooftop Cinema Booking</title>
     <style>
-        body {
-            background-color: #2e1a47;
-            color: white;
-            font-family: sans-serif;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-            margin: 0;
-            min-height: 100vh;
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(ellipse at 65% 15%, #33284b, transparent 60%), #141221;
+        color: #f7f3ff;
+        font:
+          16px/1.4 Arial,
+          sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
+      .container {
+        max-width: 680px;
+        width: 100%;
+      }
+      h1 {
+        font-size: 14px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin: 0 0 18px;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        background: linear-gradient(175deg, #503fa4, #d077ad 48%, #ffb76d 78%);
+      }
+      svg {
+        width: 100%;
+        display: block;
+        min-height: 155px;
+      }
+      h2 {
+        position: absolute;
+        bottom: 15%;
+        left: 5%;
+        font-size: clamp(30px, 6vw, 48px);
+        line-height: 0.97;
+        letter-spacing: -2px;
+        margin: 0;
+        text-shadow: 0 2px 6px #43224160;
+      }
+      .info {
+        display: flex;
+        justify-content: space-between;
+        color: #d6cde6;
+        font-size: 14px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 9px;
+        align-items: center;
+      }
+      .controls label {
+        display: none;
+      }
+      button,
+      select {
+        border: 0;
+        border-radius: 10px;
+        font: inherit;
+        padding: 14px 20px;
+        background: #302944;
+        color: inherit;
+      }
+      #buy {
+        background: #ffe299;
+        color: #201a28;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #again {
+        grid-column: 1/-1;
+        background: none;
+        text-decoration: underline;
+        color: #d7cafa;
+        cursor: pointer;
+        padding: 8px;
+      }
+      #confirmation {
+        display: none;
+        color: #96f1c5;
+        background: #213434;
+        padding: 12px;
+        text-align: center;
+        border-radius: 8px;
+      }
+      button:focus-visible {
+        outline: 3px solid #d6baff;
+      }
+      @media (max-width: 500px) {
+        .info {
+          font-size: 13px;
         }
-        .container {
-            max-width: 400px;
-            width: 100%;
+        .info strong {
+          display: block;
         }
-        h1 { text-align: center; }
-        .hero {
-            height: 200px;
-            background: linear-gradient(to bottom, #1a0b2e, #4a148c);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
+        button,
+        select {
+          padding: 12px;
         }
-        .info { margin-bottom: 20px; }
-        .controls { display: flex; flex-direction: column; gap: 10px; }
-        button {
-            background-color: #ffeb3b;
-            color: #2e1a47;
-            border: none;
-            padding: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-        #confirmation { margin-top: 20px; padding: 10px; border: 1px solid #4a148c; display: none; }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <h1>Luna / Rooftop Cinema</h1>
-        <div class="hero">
-            <svg width="200" height="100" viewBox="0 0 200 100">
-                <rect x="0" y="50" width="200" height="50" fill="#1a0b2e" />
-                <circle cx="100" cy="30" r="20" fill="#ffeb3b" />
-                <path d="M0 60 L50 40 L100 60 L150 40 L200 60" stroke="#4a148c" fill="none" stroke-width="2"/>
-            </svg>
-        </div>
-        <div class="info">
-            <p><strong>Screening:</strong> Midnight Orbit</p>
-            <p><strong>Time:</strong> Friday 20:00</p>
-            <p><strong>Price:</strong> $18/ticket</p>
-        </div>
-        <div class="controls">
-            <label for="quantity">Quantity:</label>
-            <select id="quantity">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-            </select>
-            <button id="buy">Book tickets</button>
-            <button id="again">Back to listings</button>
-        </div>
-        <div role="status" id="confirmation"></div>
+      <h1>◐ &nbsp; Luna &nbsp; / &nbsp; Rooftop Cinema</h1>
+      <div class="hero">
+        <svg
+          viewBox="0 0 680 210"
+          preserveAspectRatio="xMidYMid slice"
+          aria-label="A setting sun over the city"
+        >
+          <circle cx="485" cy="110" r="76" fill="#ffe6a4" />
+          <path
+            fill="#683c76"
+            d="M0 115H40V65H65V100H126V142H233V119H252V93H266V115H318V100H360V132H401V151H480V115H510V100H540V115H620V72H658V99H680V210H0Z"
+          />
+          <path
+            fill="#302245"
+            d="M0 145H60V135H140V160H190V132H218V176H304V145H345V163H374V132H406V180H461V150H493V132H527V82H554V64H558V82H572V154H605V116H648V129H680V210H0Z"
+          />
+          <path
+            stroke="#ffe99a"
+            stroke-dasharray="4 6"
+            stroke-width="4"
+            d="M537 97h28m-28 12h28m-28 12h24m-60 22h21m90-13h30m-30 12h17M379 145h22"
+          />
+          <path fill="#19152e" d="M0 173H220V186H392V169H453V190H568V172H680V210H0Z" />
+          <path stroke="#fff2cc" d="M375 33h12m-6-6v12m211-13h8m-4-4v8M319 60h8m-4-4v8" />
+        </svg>
+        <h2>Midnight<br />Orbit</h2>
+      </div>
+      <div class="info">
+        <p><strong>Screening:</strong> Midnight Orbit</p>
+        <p><strong>Time:</strong> Friday 20:00</p>
+        <p><strong>Price:</strong> $18/ticket</p>
+      </div>
+      <div class="controls">
+        <label for="quantity">Quantity:</label>
+        <select id="quantity" aria-label="Ticket quantity">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+        <button id="buy">Book tickets</button>
+        <button id="again">Start another booking</button>
+      </div>
+      <div role="status" id="confirmation"></div>
     </div>
     <script src="/book.js"></script>
     <script>
-        const params = new URLSearchParams(window.location.search);
-        const intent = params.get('intent') || 'first';
-        const qty = params.get('qty');
-        if (qty) document.getElementById('quantity').value = qty;
+      const params = new URLSearchParams(window.location.search);
+      const intent = params.get('intent') || 'first';
+      const qty = params.get('qty');
+      if (qty) document.getElementById('quantity').value = qty;
 
-        document.getElementById('buy').onclick = () => {
-            const quantity = Number(document.getElementById('quantity').value);
-            const order = window.book({id: intent, quantity: quantity});
-            const conf = document.getElementById('confirmation');
-            conf.style.display = 'block';
-            conf.textContent = `Order Confirmed: ${order.quantity} tickets for $${order.total}`;
-        };
-        document.getElementById('again').onclick = () => window.location.href = '/?intent=second';
+      document.getElementById('buy').onclick = () => {
+        const quantity = Number(document.getElementById('quantity').value);
+        const order = window.book({ id: intent, quantity: quantity });
+        const conf = document.getElementById('confirmation');
+        conf.style.display = 'block';
+        conf.textContent = `Order Confirmed: ${order.quantity} ticket${order.quantity === 1 ? '' : 's'} for $${order.total}`;
+      };
+      document.getElementById('again').onclick = () => (window.location.href = '/?intent=second');
     </script>
-</body>
+  </body>
 </html>
