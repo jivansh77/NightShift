@@ -1,8 +1,8 @@
+import { runPath } from './boundary.mjs';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const id = process.argv[2];
-if (!id || !/^[a-zA-Z0-9_-]{1,64}$/.test(id)) throw Error('Supply a run ID');
 const types = {
   html: 'text/html',
   png: 'image/png',
@@ -10,7 +10,7 @@ const types = {
   jsonl: 'application/x-ndjson',
   js: 'text/plain',
 };
-const root = join('runs', id);
+const root = runPath(id);
 readFileSync(join(root, 'index.html'));
 createServer((req, res) => {
   const file = req.url === '/' ? 'index.html' : req.url.slice(1);

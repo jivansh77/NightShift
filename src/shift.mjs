@@ -1,5 +1,5 @@
+import { runPath } from './boundary.mjs';
 import { parseArgs } from 'node:util';
-import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { globSync } from 'node:fs';
@@ -18,7 +18,7 @@ function computeDigest() {
     ...globSync('src/*.mjs'),
     ...globSync('fixture/*'),
     'ui/index.html',
-  ].sort();
+  ].sort((left, right) => left.localeCompare(right, 'en'));
   for (const file of files) {
     hash.update(readFileSync(file));
   }
@@ -36,16 +36,12 @@ const {
   },
 });
 
-if (!id || !/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
-  throw new Error('Invalid or missing id');
-}
-
 const parsedMinutes = Number(minutes);
 if (!Number.isFinite(parsedMinutes) || parsedMinutes < 0 || parsedMinutes > 720) {
   throw new Error('Invalid minutes');
 }
 
-const root = resolve('runs', id);
+const root = runPath(id);
 const ledger = new Ledger(root);
 const currentDigest = computeDigest();
 const config = { id, minutes: parsedMinutes, live, digest: currentDigest };
