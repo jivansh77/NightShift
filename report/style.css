@@ -116,7 +116,7 @@ button svg {
 }
 .outline:hover,
 .list button:hover,
-form button:hover {
+dialog form button:hover {
   background: #f3f1fc;
 }
 .meta {
@@ -531,7 +531,7 @@ dialog h2 {
   letter-spacing: -1px;
   margin-bottom: 8px;
 }
-form button {
+dialog form button {
   float: right;
   font-size: 24px;
   line-height: 30px;
@@ -818,3 +818,4 @@ h1 {
 .try strong{margin-left:auto}
 .try:hover{background:#e6dfff}
 @media(max-width:745px){.try{padding:11px 12px;gap:4px;font-size:13px}.try span{display:none}}
+.home-link{font-weight:650;color:var(--purple);text-decoration:none;font-size:14px}@media(max-width:500px){.home-link{display:none}}
