@@ -178,7 +178,8 @@
         conf.style.display = 'block';
         conf.textContent = `Order Confirmed: ${order.quantity} ticket${order.quantity === 1 ? '' : 's'} for $${order.total}`;
       };
-      document.getElementById('again').onclick = () => (window.location.href = '/?intent=second');
+      document.getElementById('again').onclick = () =>
+        (window.location.href = '/?intent=second&qty=' + document.getElementById('quantity').value);
     </script>
     <script src="/kiosk.js"></script>
   </body>

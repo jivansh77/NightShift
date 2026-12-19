@@ -1,3 +1,4 @@
+import { recordGate } from './approval.mjs';
 import { runPath } from './boundary.mjs';
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
@@ -26,13 +27,14 @@ function computeDigest() {
 }
 
 const {
-  values: { id, live, minutes, 'pause-before': pauseBefore },
+  values: { id, live, minutes, 'pause-before': pauseBefore, 'candidate-sha': candidateSha },
 } = parseArgs({
   options: {
     id: { type: 'string' },
     live: { type: 'boolean', default: false },
     minutes: { type: 'string', default: '0' },
     'pause-before': { type: 'string' },
+    'candidate-sha': { type: 'string' },
   },
 });
 
@@ -41,10 +43,12 @@ if (!Number.isFinite(parsedMinutes) || parsedMinutes < 0 || parsedMinutes > 720)
   throw new Error('Invalid minutes');
 }
 
+if (candidateSha !== undefined && !/^[0-9a-f]{40}$/.test(candidateSha))
+  throw Error('Expected full candidate SHA');
 const root = runPath(id);
 const ledger = new Ledger(root);
 const currentDigest = computeDigest();
-const config = { id, minutes: parsedMinutes, live, digest: currentDigest };
+const config = { id, minutes: parsedMinutes, live, digest: currentDigest, candidateSha };
 
 const existingConfig = ledger.get('config');
 if (existingConfig) {
@@ -66,6 +70,7 @@ try {
     trial: () => trial(ledger, root, live, script),
     verify: () => verify(ledger, root, live, script),
     survey: () => campaign(ledger, root, parsedMinutes, live),
+    quality: () => recordGate(ledger, candidateSha),
     publish: () => publish(ledger, root),
     checkpoint: async (cp) => {
       console.log('Next', cp.nextNodeIds);
@@ -75,7 +80,12 @@ try {
       }
     },
   });
-  await publish(ledger, root); // Re-publish after complete
+  await publish(ledger, root);
+  const gate = ledger.get('gate');
+  if (candidateSha && gate?.status !== 'passed') {
+    console.error('Candidate blocked', gate?.reason);
+    process.exitCode = 1;
+  }
 } finally {
   ledger.exportLog();
   ledger.close();
