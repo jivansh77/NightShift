@@ -299,7 +299,7 @@
         font-weight: 600;
         font-size: 14px;
       }
-      #preview {
+      #shots img {
         max-width: 100%;
         max-height: 460px;
         border-radius: 9px;
@@ -314,6 +314,88 @@
         margin-top: 32px;
         font-size: 12px;
         color: var(--muted);
+      }
+      #families {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      #families button {
+        background: #f6f5f9;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 6px;
+      }
+      #families span {
+        font: 12px monospace;
+        opacity: 0.9;
+      }
+      #families [aria-pressed='true'] {
+        background: var(--purple);
+        color: white;
+      }
+      #shots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      #shots figure {
+        margin: 0;
+        min-width: 0;
+      }
+      #shots img {
+        width: 100%;
+        max-height: 470px;
+        object-fit: contain;
+        border-radius: 9px;
+      }
+      #shots figcaption {
+        margin-bottom: 8px;
+        font-weight: bold;
+      }
+      #review {
+        margin-top: 10px;
+      }
+      #path button {
+        font-weight: 400;
+        border: 1px solid var(--line);
+      }
+      #path button[aria-pressed='true'] {
+        background: #f1edff;
+        color: var(--purple);
+        border-color: #c5b5ec;
+      }
+      .ticket div {
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      aside button {
+        white-space: nowrap;
+      }
+      .face {
+        flex-shrink: 0;
+      }
+      @media (max-width: 940px) {
+        #families {
+          grid-template-columns: repeat(2, 1fr);
+          padding: 10px;
+        }
+        #families button {
+          font-size: 12px;
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        aside button {
+          font-size: 13px;
+          gap: 6px;
+        }
+        aside button span:last-child {
+          font-size: 10px;
+        }
       }
       @media (max-width: 760px) {
         .workspace {
@@ -398,10 +480,10 @@
     </header>
     <main>
       <div class="eyebrow">Morning report &nbsp; / &nbsp; Luna cinema</div>
-      <h1>Two clicks. How many orders?</h1>
-      <p>Max tries twice to book one ticket. Bea books again for a friend. Only Bea should pay twice.</p>
+      <h1>One seat. Two confirmations.</h1>
+      <p>Ghost User checked the cinema’s bookings against what each customer should have received.</p>
       <section>
-        <div><small>Extra orders · value</small><strong id="amount"></strong></div>
+        <div><small>Excess charges · sim.</small><strong id="amount"></strong></div>
         <div><small>Original failures</small><strong id="fail"></strong></div>
         <div><small>Retests passed</small><strong id="pass"></strong></div>
         <div><small>New paths passed</small><strong id="unseen"></strong></div>
@@ -413,6 +495,7 @@
             <button id="desktop">Desktop</button><button id="phone">Phone</button>
           </div>
         </div>
+        <div id="families" role="group" aria-label="Checkout scenarios"></div>
         <div class="workspace">
           <aside id="people"></aside>
           <div class="panel" aria-live="polite">
@@ -431,13 +514,14 @@
         ><a id="patch" href="candidate.js" download>Proposed code ↓</a>
       </div>
       <details>
-        <summary>Original checkout screenshot</summary>
-        <div><img id="preview" alt="Recorded cinema checkout" /></div>
+        <summary>Checkout screenshots</summary>
+        <div id="shots"></div>
       </details>
       <details>
-        <summary>Analyst and engineer</summary>
+        <summary>Agent findings and repair</summary>
         <div>
           <p id="diagnosis"></p>
+          <p id="review"></p>
           <pre id="code"></pre>
         </div>
       </details>
@@ -515,7 +599,31 @@
           (ev.data.next?.join(', ') || ev.data.jobs || '');
         get('timeline').append(p);
       }
-      let profile = 'max',
+      const groups = {
+        race: 'Last seat',
+        outage: 'Lost connection',
+        price: 'Group discount',
+        retry: 'Repeat purchases',
+      };
+      fill(
+        'review',
+        data.trial
+          ? 'First proposal · ' +
+              data.trial.status +
+              ' · Reviewer · ' +
+              data.review +
+              ' · Final verification · ' +
+              v.status
+          : 'First proposal · ' + v.status,
+      );
+      if (explore?.families) {
+        const p = document.createElement('p');
+        p.textContent = Object.entries(explore.families)
+          .map(([family, n]) => groups[family] + ' · ' + n)
+          .join('   /   ');
+        get('extra').append(p);
+      }
+      let profile = 'duel',
         device = 'desktop';
       const labels = {
         navigate: 'Open checkout',
@@ -539,6 +647,13 @@
           ? row.actual + ' ' + (row.actual === 1 ? 'order' : 'orders') + ' · ' + row.status
           : 'No replay';
         el.append(heading, amount, body);
+        if (row?.family === 'race') {
+          for (const r of row.receipts) {
+            const receipt = document.createElement('div');
+            receipt.textContent = r.id + ' · ' + r.confirmation;
+            el.append(receipt);
+          }
+        }
         return el;
       }
       function update() {
@@ -551,67 +666,114 @@
           const trace = scan.rows.find((r) => r.id === b.dataset.user + '-' + device);
           b.lastElementChild.textContent = trace.status;
         }
-        fill(
-          'who',
-          before.name + ' wanted ' + before.expected + (before.expected === 1 ? ' order' : ' orders'),
-        );
+        const headlines = {
+          race: before.seats === 1 ? 'Two buyers, one seat' : 'Two buyers, two seats',
+          outage: before.loss === 'after' ? 'Receipt lost after booking' : 'Disconnected before booking',
+          price: money(before.expectedTotal) + ' expected for ' + before.qty + ' tickets',
+          retry:
+            before.name + ' wanted ' + before.expected + (before.expected === 1 ? ' order' : ' orders'),
+        };
+        fill('who', headlines[before.family]);
         fill(
           'story',
           before.story +
-            ' ' +
-            before.qty +
-            (before.qty === 1 ? ' ticket' : ' tickets') +
-            ' per booking.',
+            (before.family === 'retry'
+              ? ' ' + before.qty + (before.qty === 1 ? ' ticket' : ' tickets') + ' per booking.'
+              : ''),
         );
         get('path').replaceChildren();
+        const showStep = (step, tag) => {
+          for (const button of get('path').querySelectorAll('button'))
+            button.setAttribute('aria-pressed', button === tag);
+          const confirmation = step.confirmation || 'No confirmation';
+          fill(
+            'receipt',
+            tag.textContent +
+              ' · ' +
+              confirmation +
+              ' / ' +
+              step.orders +
+              ' saved ' +
+              (step.orders === 1 ? 'order' : 'orders') +
+              ' in the original checkout.',
+          );
+        };
         before.steps.forEach((step, i) => {
-          const tag = document.createElement('span');
+          const tag = document.createElement('button');
           tag.textContent = labels[step.action] || step.action;
-          tag.title = step.orders + ' stored orders';
+          tag.onclick = () => showStep(step, tag);
           if (i) {
-            const a = document.createElement('i');
-            a.textContent = '→';
-            get('path').append(a);
+            const arrow = document.createElement('i');
+            arrow.textContent = before.family === 'race' && i === 2 ? '+' : '→';
+            get('path').append(arrow);
           }
           get('path').append(tag);
         });
         get('pair').replaceChildren(ticket(before, 'Original'), ticket(after, 'After patch'));
-        fill(
-          'receipt',
-          'On screen · “' +
-            before.steps.at(-1).confirmation +
-            '”   /   In storage · ' +
-            before.actual +
-            (before.actual === 1 ? ' order' : ' orders'),
-        );
-        get('preview').src = 'before-' + current + '.png';
+        showStep(before.steps.at(-1), get('path').lastElementChild);
+        get('shots').replaceChildren();
+        for (const [phase, title] of [
+          ['before', 'Original'],
+          [v.phase, 'After patch'],
+        ]) {
+          if (!phase) continue;
+          for (const suffix of before.family === 'race' ? ['', '-B'] : ['']) {
+            const figure = document.createElement('figure'),
+              caption = document.createElement('figcaption'),
+              img = document.createElement('img');
+            caption.textContent =
+              title + (before.family === 'race' ? ' · Buyer ' + (suffix ? 'B' : 'A') : '');
+            img.alt = caption.textContent;
+            img.src = phase + '-' + current + suffix + '.png';
+            figure.append(caption, img);
+            get('shots').append(figure);
+          }
+        }
       }
       const colors = ['#e5d9ff', '#ffd7c9', '#b4f4d2', '#cde2ff', '#fce4ac', '#f9cce9', '#d7ede6'];
-      const list = scan.rows
-        .filter((x) => !x.mobile)
-        .sort((a, b) => ['bea', 'max'].indexOf(b.profile) - ['bea', 'max'].indexOf(a.profile));
-      for (const [i, r] of list.entries()) {
-        const b = document.createElement('button');
-        b.dataset.user = r.profile;
-        const face = document.createElement('span');
-        face.className = 'face';
-        face.style.background = colors[i];
-        face.textContent = r.name[0];
-        const label = document.createElement('span');
-        label.textContent = r.status;
-        b.append(face, r.name, label);
-        b.onclick = () => {
-          profile = r.profile;
-          update();
-        };
-        get('people').append(b);
+      function selectFamily(family) {
+        for (const b of get('families').children)
+          b.setAttribute('aria-pressed', b.dataset.family === family);
+        get('people').replaceChildren();
+        get('people').scrollLeft = 0;
+        const list = scan.rows
+          .filter((x) => !x.mobile && x.family === family)
+          .sort((a, b) => ['bea', 'max'].indexOf(b.profile) - ['bea', 'max'].indexOf(a.profile));
+        profile = list[0].profile;
+        for (const [i, r] of list.entries()) {
+          const b = document.createElement('button');
+          b.dataset.user = r.profile;
+          const face = document.createElement('span');
+          face.className = 'face';
+          face.style.background = colors[i];
+          face.textContent = r.name[0];
+          const label = document.createElement('span');
+          label.textContent = r.status;
+          b.append(face, r.name, label);
+          b.onclick = () => {
+            profile = r.profile;
+            update();
+          };
+          get('people').append(b);
+        }
+        update();
+      }
+      for (const [family, label] of Object.entries(groups)) {
+        const button = document.createElement('button');
+        const rows = scan.rows.filter((r) => r.family === family);
+        const count = document.createElement('span');
+        count.textContent = rows.filter((r) => !r.ok).length + '/' + rows.length + ' failed';
+        button.dataset.family = family;
+        button.append(label, count);
+        button.onclick = () => selectFamily(family);
+        get('families').append(button);
       }
       for (const key of ['desktop', 'phone'])
         get(key).onclick = () => {
           device = key;
           update();
         };
-      update();
+      selectFamily('race');
     </script>
   </body>
 </html>

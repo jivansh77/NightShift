@@ -7,7 +7,7 @@ import { Ledger } from './ledger.mjs';
 import { runCrew } from './workflow.mjs';
 import { specialists } from './specialists.mjs';
 import { runSuite } from './suite.mjs';
-import { verify } from './verify.mjs';
+import { trial, verify } from './verify.mjs';
 import { campaign } from './campaign.mjs';
 import { publish } from './report.mjs';
 
@@ -67,6 +67,7 @@ try {
     live,
     ...specialists(ledger, root, live),
     scout: () => runSuite(ledger, root, 'before', script),
+    trial: () => trial(ledger, root, live, script),
     verify: () => verify(ledger, root, live, script),
     survey: () => campaign(ledger, root, parsedMinutes, live),
     publish: () => publish(ledger, root),

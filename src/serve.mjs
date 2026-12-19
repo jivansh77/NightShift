@@ -15,7 +15,7 @@ readFileSync(join(root, 'index.html'));
 createServer((req, res) => {
   const file = req.url === '/' ? 'index.html' : req.url.slice(1);
   if (
-    /^(index\.html|report\.json|events\.jsonl|candidate\.js|before-[a-z]+-(desktop|phone)\.png)$/.test(
+    /^(index\.html|report\.json|events\.jsonl|candidate\.js|(before|after|revised)-[a-z]+-(desktop|phone)(-B)?\.png)$/.test(
       file,
     )
   ) {
@@ -30,4 +30,4 @@ createServer((req, res) => {
     } catch {}
   }
   res.writeHead(404).end();
-}).listen(3000, '127.0.0.1', () => console.log('Report available on local port 3000'));
+}).listen(Number(process.env.PORT || 3000), '127.0.0.1', () => console.log('Report ready on localhost'));

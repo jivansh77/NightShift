@@ -157,6 +157,9 @@
           <option value="4">4</option>
         </select>
         <button id="buy">Book tickets</button>
+        <button id="promo" style="display: none; grid-column: 1/-1">
+          Apply GROUP · $6 off 3+ tickets
+        </button>
         <button id="again">Start another booking</button>
       </div>
       <div role="status" id="confirmation"></div>
@@ -177,5 +180,6 @@
       };
       document.getElementById('again').onclick = () => (window.location.href = '/?intent=second');
     </script>
+    <script src="/kiosk.js"></script>
   </body>
 </html>

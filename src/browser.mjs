@@ -1,3 +1,4 @@
+import { experiment } from './experiments.mjs';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
@@ -15,6 +16,8 @@ export function launch() {
 }
 
 export async function replay(browser, scenario, script, screenshot) {
+  if (scenario.family && scenario.family !== 'retry')
+    return experiment(browser, scenario, script, screenshot, html);
   const context = await browser.newContext({
     viewport: scenario.mobile ? { width: 390, height: 740 } : { width: 840, height: 580 },
     serviceWorkers: 'block',
@@ -28,7 +31,7 @@ export async function replay(browser, scenario, script, screenshot) {
         return route.fulfill({
           status: 200,
           contentType: 'text/html',
-          body: html,
+          body: html.replace('<script src="/kiosk.js"></script>', ''),
           headers: {
             'content-security-policy':
               "default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'",

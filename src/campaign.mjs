@@ -30,7 +30,7 @@ export async function campaign(ledger, root, minutes, live) {
       const n = state.jobs;
       const hour = Math.floor(state.elapsedMs / 3600000);
       const guest = live && state.guests.length <= hour ? await direct(ledger, root, hour, state) : null;
-      const scenario = guest?.scenario ?? journey(n - state.guests.filter((g) => g.scenario).length);
+      const scenario = guest?.scenario ?? variation(n - state.guests.filter((g) => g.scenario).length);
       let trace;
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
@@ -50,6 +50,9 @@ export async function campaign(ledger, root, minutes, live) {
         state.guests.push(entry);
         ledger.event('guest.result', entry);
       }
+      const family = scenario.family ?? 'retry';
+      state.families ??= {};
+      state.families[family] = (state.families[family] ?? 0) + 1;
       state.jobs++;
       state.elapsedMs = previous + performance.now() - startTime;
 
@@ -93,4 +96,28 @@ export function journey(n) {
   if (orders.includes('second')) actions.push('again', 'buy');
 
   return { qty, mobile, expectedIds: orders, actions: actions.concat(retries) };
+}
+
+// Rotate all four fault families. Repeat finite fault conditions with varied quantities and viewports.
+export function variation(n) {
+  const index = Math.floor(n / 4);
+  const qty = 1 + (index % 4);
+  const mobile = Math.floor(index / 4) % 2 === 1;
+  const round = Math.floor(index / 8);
+  switch (n % 4) {
+    case 1:
+      return { family: 'race', mobile, qty, seats: qty + (round % (qty + 1)) };
+    case 2:
+      return {
+        family: 'outage',
+        mobile,
+        qty,
+        drops: 1 + (Math.floor(round / 2) % 3),
+        loss: round % 2 ? 'before' : 'after',
+      };
+    case 3:
+      return { family: 'price', mobile, qty, initial: 1 + (round % 4), promo: round % 5 !== 4 };
+    default:
+      return journey(index);
+  }
 }

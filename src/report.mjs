@@ -13,6 +13,8 @@ export function publish(ledger, root) {
     scan: ledger.get('tool:scout'),
     analyst: ledger.get('agent:analyst'),
     verification,
+    trial: ledger.get('tool:trial')?.status === 'passed' ? null : ledger.get('tool:trial'),
+    review: ledger.get('agent:reviewer')?.status,
     code: verification.digest ? readFileSync(join(root, 'candidate.js'), 'utf8') : null,
     explore: ledger.get('explore'),
     gate: ledger.get('gate'),

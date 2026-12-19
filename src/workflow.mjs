@@ -16,7 +16,7 @@ import {
 export async function runCrew(ledger, operations) {
   const tools = new ToolRegistry();
 
-  ['scout', 'verify', 'survey', 'publish'].forEach((name) => {
+  ['scout', 'trial', 'verify', 'survey', 'publish'].forEach((name) => {
     tools.register(
       tool({
         name,
@@ -43,6 +43,13 @@ export async function runCrew(ledger, operations) {
     tools: [],
   };
 
+  const reviewerSpec = {
+    ...engineerSpec,
+    id: 'reviewer',
+    name: 'reviewer',
+    instructions: 'Inspect failed retests and revise the proposal once if needed.',
+  };
+
   const provider = {
     id: 'tirion',
     supports: ['text'],
@@ -63,6 +70,8 @@ export async function runCrew(ledger, operations) {
       toolStep('scout', 'scout', { arguments: {} }),
       agentStep('analyst', analystSpec, { input: 'Triage {{nodes.scout.content.summary}}' }),
       agentStep('engineer', engineerSpec, { input: 'Propose repair from {{nodes.analyst.content}}' }),
+      toolStep('trial', 'trial', { arguments: {} }),
+      agentStep('reviewer', reviewerSpec, { input: 'Review {{nodes.trial.content.status}}' }),
       toolStep('verify', 'verify', { arguments: {} }),
       toolStep('survey', 'survey', { arguments: {} }),
       toolStep('publish', 'publish', { arguments: {} }),
@@ -77,7 +86,7 @@ export async function runCrew(ledger, operations) {
 
   const runner = new AgentWorkflowRunner({
     runtime,
-    agents: [analystSpec, engineerSpec],
+    agents: [analystSpec, engineerSpec, reviewerSpec],
     journal: workflowRunStoreToolJournal(new FileWorkflowRunStore(ledger.dir + '/omega.json'), 'ghost'),
     onEvent: async (event) => {
       if (event.kind === 'workflow.checkpointed') {
