@@ -13,7 +13,9 @@
     "report": "node src/serve.mjs",
     "gate": "node src/check-gate.mjs",
     "evidence": "node scripts/evidence.mjs",
-    "guests": "node scripts/replay-guests.mjs"
+    "guests": "node scripts/replay-guests.mjs",
+    "field": "node scripts/field.mjs",
+    "report-data": "node scripts/report-data.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
@@ -21,5 +23,11 @@
     "@future-agi/omega-sdk": "1.5.0",
     "acorn": "8.19.2",
     "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "director": "1.2.8",
+    "knockout": "3.5.1",
+    "todomvc-app-css": "2.4.3",
+    "todomvc-common": "1.0.5"
   }
 }

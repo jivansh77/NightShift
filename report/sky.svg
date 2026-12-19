@@ -1,0 +1,18 @@
+<svg viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1d1946"/><stop offset=".41" stop-color="#534288"/><stop offset=".68" stop-color="#bd78a8"/><stop offset=".83" stop-color="#ffae80"/><stop offset="1" stop-color="#ed8676"/></linearGradient>
+<pattern id="windows" width="32" height="44" patternUnits="userSpaceOnUse"><rect width="32" height="44" fill="#332952"/><path stroke="#715480" stroke-width="6" d="M8 4v7m15 9v7M8 34v7"/><path stroke="#ffc295" stroke-width="5" d="M23 4v7M8 20v7"/></pattern>
+<pattern id="stars" width="156" height="84" patternUnits="userSpaceOnUse"><path stroke="#eee2ff" stroke-linecap="round" stroke-width="2" d="M60 21h.1M10 45h.1M130 60h.1M88 78h.1M103 29h.1"/><path stroke="#fff6e9" stroke-width="1.3" d="M29 62h8m-4-4v8"/></pattern>
+<radialGradient id="glow"><stop stop-color="#fbbcad" stop-opacity=".38"/><stop offset="1" stop-color="#fbbcad" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1000" height="380" fill="url(#sky)"/><rect width="1000" height="160" fill="url(#stars)" opacity=".62"/>
+<circle cx="881" cy="101" r="103" fill="url(#glow)"/><circle cx="881" cy="101" r="37" fill="#ffe3b4"/>
+<path d="M820 124h120l-15-5h-82zm-790 4h173l-20-4H62zm25 28h150l-23-6H92z" fill="#ffc4be" opacity=".55"/>
+<path stroke="#fceacd" d="M163 44l-55 28m608 19 23-11M794 34h12m-6-6v12M42 85h12m-6-6v12"/>
+<path fill="#805580" d="M0 250h48v-38h23v-30h23v53h44v-46h40v62h38v14h50v-60h60v60h43v-86h62v57h77v-46h41v58h48v-85h61v68h81v-33h43v44h44v-69h21v38h20v-48h28v82h30v-33h55v-22h44v160H0z"/>
+<path fill="url(#windows)" d="M0 161h56v126h20v-49h48v28h16v-74h56v105h46v-44h59v57h411v-44h45v-54h42v80h54v-78h47v58h28V165h58v22h42v180H0z"/>
+<path fill="#211c41" d="M0 275h61v21h46v-27h47v55h113v-21h92v40h368v-30h59v-12h65v-31h72v-22h80v135H0z"/>
+<g fill="none" stroke="#201c40" stroke-width="3"><path d="M22 163v-42m-7 14h17m938 32v-31m-4 10h10M0 64Q109 173 260 169M776 210Q935 196 1000 93"/></g>
+<path stroke="#ffda9a" stroke-linecap="round" stroke-width="8" stroke-dasharray="1 32" fill="none" d="M0 69Q109 178 260 174M776 215Q935 201 1000 98"/>
+<path fill="#15142e" d="M0 329h60v-15h82v12h677v-20h68v17h113v58H0z"/>
+</svg>

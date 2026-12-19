@@ -1,0 +1,274 @@
+{
+  "revision": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+  "started": "2026-12-19T21:30:43.656Z",
+  "browser": "156.0.8078.79",
+  "decision": {
+    "source": "Tirion",
+    "first": "B",
+    "session": "sess_700a53abece1b83d"
+  },
+  "traces": [
+    {
+      "app": "cinema",
+      "refresh": null,
+      "expected": [
+        "A",
+        "B"
+      ],
+      "actual": [
+        "A",
+        "B"
+      ],
+      "missing": [],
+      "ok": true,
+      "steps": [
+        {
+          "action": "Open two tabs",
+          "stored": []
+        },
+        {
+          "action": "Save in A",
+          "stored": [
+            "A"
+          ]
+        },
+        {
+          "action": "Save in B",
+          "stored": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "action": "Reopen",
+          "stored": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "app": "todos",
+      "refresh": null,
+      "expected": [
+        "Book venue",
+        "Send invites"
+      ],
+      "actual": [
+        "Send invites"
+      ],
+      "missing": [
+        "Book venue"
+      ],
+      "ok": false,
+      "steps": [
+        {
+          "action": "Open two tabs",
+          "stored": []
+        },
+        {
+          "action": "Save in A",
+          "stored": [
+            "Book venue"
+          ]
+        },
+        {
+          "action": "Save in B",
+          "stored": [
+            "Send invites"
+          ]
+        },
+        {
+          "action": "Reopen",
+          "stored": [
+            "Send invites"
+          ]
+        }
+      ]
+    },
+    {
+      "app": "cinema",
+      "refresh": "B",
+      "expected": [
+        "A",
+        "B"
+      ],
+      "actual": [
+        "A",
+        "B"
+      ],
+      "missing": [],
+      "ok": true,
+      "steps": [
+        {
+          "action": "Open two tabs",
+          "stored": []
+        },
+        {
+          "action": "Save in A",
+          "stored": [
+            "A"
+          ]
+        },
+        {
+          "action": "Refresh B",
+          "stored": [
+            "A"
+          ]
+        },
+        {
+          "action": "Save in B",
+          "stored": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "action": "Reopen",
+          "stored": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "app": "todos",
+      "refresh": "B",
+      "expected": [
+        "Book venue",
+        "Send invites"
+      ],
+      "actual": [
+        "Book venue",
+        "Send invites"
+      ],
+      "missing": [],
+      "ok": true,
+      "steps": [
+        {
+          "action": "Open two tabs",
+          "stored": []
+        },
+        {
+          "action": "Save in A",
+          "stored": [
+            "Book venue"
+          ]
+        },
+        {
+          "action": "Refresh B",
+          "stored": [
+            "Book venue"
+          ]
+        },
+        {
+          "action": "Save in B",
+          "stored": [
+            "Book venue",
+            "Send invites"
+          ]
+        },
+        {
+          "action": "Reopen",
+          "stored": [
+            "Book venue",
+            "Send invites"
+          ]
+        }
+      ]
+    },
+    {
+      "app": "cinema",
+      "refresh": "A",
+      "expected": [
+        "A",
+        "B"
+      ],
+      "actual": [
+        "A",
+        "B"
+      ],
+      "missing": [],
+      "ok": true,
+      "steps": [
+        {
+          "action": "Open two tabs",
+          "stored": []
+        },
+        {
+          "action": "Save in A",
+          "stored": [
+            "A"
+          ]
+        },
+        {
+          "action": "Refresh A",
+          "stored": [
+            "A"
+          ]
+        },
+        {
+          "action": "Save in B",
+          "stored": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "action": "Reopen",
+          "stored": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "app": "todos",
+      "refresh": "A",
+      "expected": [
+        "Book venue",
+        "Send invites"
+      ],
+      "actual": [
+        "Send invites"
+      ],
+      "missing": [
+        "Book venue"
+      ],
+      "ok": false,
+      "steps": [
+        {
+          "action": "Open two tabs",
+          "stored": []
+        },
+        {
+          "action": "Save in A",
+          "stored": [
+            "Book venue"
+          ]
+        },
+        {
+          "action": "Refresh A",
+          "stored": [
+            "Book venue"
+          ]
+        },
+        {
+          "action": "Save in B",
+          "stored": [
+            "Send invites"
+          ]
+        },
+        {
+          "action": "Reopen",
+          "stored": [
+            "Send invites"
+          ]
+        }
+      ]
+    }
+  ]
+}
