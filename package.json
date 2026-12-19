@@ -8,7 +8,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.mjs",
     "shift": "node src/shift.mjs",
     "report": "node src/serve.mjs",
     "gate": "node src/check-gate.mjs",
@@ -17,7 +17,8 @@
     "field": "node scripts/field.mjs",
     "report-data": "node scripts/report-data.mjs",
     "probe": "node scripts/probe.mjs",
-    "review": "node scripts/review.mjs"
+    "review": "node scripts/review.mjs",
+    "minimize": "node scripts/minimize.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
