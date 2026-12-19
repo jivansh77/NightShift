@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ghost User · Morning report</title>
+    <style>
+      :root {
+        --ink: #211d30;
+        --muted: #685f77;
+        --line: #e7e4ec;
+        --mint: #b4f4d2;
+        --danger: #ad3b2b;
+        --purple: #6041ac;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f7f6fb;
+        color: var(--ink);
+        font:
+          15px/1.5 Arial,
+          sans-serif;
+      }
+      main,
+      nav {
+        width: min(1110px, 92vw);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      nav,
+      section,
+      .flex,
+      .pair,
+      .controls {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      nav {
+        height: 74px;
+      }
+      b.brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: -1px;
+        font-size: 24px;
+      }
+      svg {
+        display: block;
+      }
+      small,
+      .eyebrow,
+      .tag,
+      time,
+      code {
+        font: 600 11px/1.4 monospace;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .eyebrow {
+        color: #7251c6;
+      }
+      .tag {
+        padding: 5px 10px;
+        border-radius: 5px;
+        background: #eee9fd;
+        color: var(--purple);
+      }
+      #run {
+        color: var(--muted);
+        word-break: break-all;
+      }
+      main {
+        padding: 34px 0 60px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 48px);
+        letter-spacing: -2px;
+        line-height: 1.1;
+        margin: 9px 0 12px;
+      }
+      p {
+        color: var(--muted);
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.8px;
+      }
+      h3 {
+        font-size: 18px;
+        letter-spacing: -0.3px;
+      }
+      section {
+        margin: 24px 0 18px;
+      }
+      section > div {
+        flex: 1;
+        border-radius: 14px;
+        padding: 20px 22px;
+        background: white;
+        border: 1px solid var(--line);
+      }
+      section small {
+        color: var(--muted);
+      }
+      section strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 32px;
+        letter-spacing: -1px;
+        line-height: 1.1;
+      }
+      section > div:first-child {
+        background: #242034;
+        color: white;
+        border-color: transparent;
+      }
+      section > div:first-child strong {
+        color: #d3baff;
+      }
+      section > div:first-child small {
+        color: #eee7ff;
+      }
+      article,
+      details {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .title {
+        padding: 19px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .controls {
+        gap: 0;
+        background: #f2f0f7;
+        border-radius: 9px;
+        padding: 4px;
+      }
+      button,
+      summary {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+      }
+      button {
+        border: none;
+        background: none;
+        border-radius: 6px;
+        padding: 7px 14px;
+        font-weight: bold;
+        font-size: 13px;
+      }
+      .controls button[aria-pressed='true'] {
+        background: white;
+        box-shadow: 0 1px 4px #14112121;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 29% 71%;
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        padding: 10px;
+      }
+      aside button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        font-size: 15px;
+        padding: 12px 13px;
+        border-radius: 10px;
+      }
+      aside button:hover {
+        background: #f8f7fc;
+      }
+      aside button[aria-pressed='true'] {
+        background: #f1edff;
+        color: var(--purple);
+      }
+      aside button span:last-child {
+        margin-left: auto;
+        font: 12px monospace;
+        color: var(--muted);
+      }
+      .face {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #322747;
+      }
+      .panel {
+        padding: 26px 30px;
+        min-width: 0;
+      }
+      #story {
+        margin: 3px 0 22px;
+      }
+      #path {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 8px 0 20px;
+      }
+      #path span {
+        border: 1px solid var(--line);
+        font-size: 13px;
+        border-radius: 7px;
+        padding: 6px 12px;
+      }
+      #path i {
+        color: #998ba8;
+        font-style: normal;
+      }
+      .pair {
+        align-items: stretch;
+      }
+      .ticket {
+        background: #f7f6fa;
+        flex: 1;
+        padding: 18px 20px;
+        border-radius: 12px;
+        min-width: 0;
+      }
+      .bad {
+        background: #fff1eb;
+        color: #9e3824;
+      }
+      .good {
+        background: #e5f8ef;
+        color: #176444;
+      }
+      .ticket strong {
+        font-size: 31px;
+        letter-spacing: -1px;
+        display: block;
+        margin: 7px 0;
+      }
+      .ticket p {
+        font-size: 14px;
+        color: inherit;
+        padding-top: 8px;
+        border-top: 1px dashed currentColor;
+      }
+      .receipt {
+        font-size: 14px;
+        margin-top: 18px;
+        border-left: 3px solid #b99af8;
+        padding-left: 12px;
+      }
+      summary {
+        font-weight: bold;
+        padding: 18px 24px;
+      }
+      details div {
+        padding: 0 24px 22px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow: auto;
+        background: #252036;
+        color: #e8e3ff;
+        padding: 16px;
+        border-radius: 10px;
+        font: 13px/1.7 monospace;
+      }
+      a {
+        color: var(--purple);
+      }
+      .actions {
+        margin: 18px 0 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .actions a {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      #shots img {
+        max-width: 100%;
+        max-height: 460px;
+        border-radius: 9px;
+      }
+      #check {
+        background: #f1eafc;
+        color: var(--purple);
+        padding: 12px 16px;
+        border-radius: 10px;
+      }
+      footer {
+        margin-top: 32px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #families {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      #families button {
+        background: #f6f5f9;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 6px;
+      }
+      #families span {
+        font: 12px monospace;
+        opacity: 0.9;
+      }
+      #families [aria-pressed='true'] {
+        background: var(--purple);
+        color: white;
+      }
+      #shots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      #shots figure {
+        margin: 0;
+        min-width: 0;
+      }
+      #shots img {
+        width: 100%;
+        max-height: 470px;
+        object-fit: contain;
+        border-radius: 9px;
+      }
+      #shots figcaption {
+        margin-bottom: 8px;
+        font-weight: bold;
+      }
+      #review {
+        margin-top: 10px;
+      }
+      #path button {
+        font-weight: 400;
+        border: 1px solid var(--line);
+      }
+      #path button[aria-pressed='true'] {
+        background: #f1edff;
+        color: var(--purple);
+        border-color: #c5b5ec;
+      }
+      .ticket div {
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      aside button {
+        white-space: nowrap;
+      }
+      .face {
+        flex-shrink: 0;
+      }
+      @media (max-width: 940px) {
+        #families {
+          grid-template-columns: repeat(2, 1fr);
+          padding: 10px;
+        }
+        #families button {
+          font-size: 12px;
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        aside button {
+          font-size: 13px;
+          gap: 6px;
+        }
+        aside button span:last-child {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 760px) {
+        .workspace {
+          display: block;
+        }
+        aside {
+          display: flex;
+          overflow-x: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        aside button {
+          width: auto;
+          padding: 6px 10px;
+        }
+        aside button span:last-child {
+          display: none;
+        }
+        .panel,
+        .title {
+          padding: 16px;
+        }
+        section {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        section > div {
+          padding: 13px;
+        }
+        section strong {
+          font-size: 24px;
+        }
+        .ticket {
+          padding: 12px;
+        }
+        .ticket strong {
+          font-size: 24px;
+        }
+        .pair {
+          gap: 8px;
+        }
+        small {
+          font-size: 10px;
+        }
+        .title h2 {
+          font-size: 18px;
+        }
+        .controls button {
+          padding: 6px 9px;
+        }
+        #run {
+          display: none;
+        }
+        .flex {
+          gap: 5px;
+        }
+        .brand {
+          white-space: nowrap;
+        }
+        .ticket p {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <b class="brand"
+          ><svg width="37" height="41" viewBox="0 0 40 44" aria-hidden="true">
+            <path
+              fill="#6440bc"
+              d="M2 40V20a18 18 0 0136 0v20q-1 3-4 1l-6-5-7 5q-1 1-3 0l-6-5-6 5q-4 3-4-1"
+            />
+            <ellipse fill="white" cx="16" cy="19" rx="3" ry="5" />
+            <ellipse cx="27" cy="19" rx="3" ry="5" fill="white" /></svg
+          >Ghost User</b
+        >
+        <div class="flex"><code id="run"></code><span class="tag" id="mode"></span></div>
+      </nav>
+    </header>
+    <main>
+      <div class="eyebrow">Morning report &nbsp; / &nbsp; Luna cinema</div>
+      <h1>One seat. Two confirmations.</h1>
+      <p>Ghost User checked the cinema’s bookings against what each customer should have received.</p>
+      <section>
+        <div><small>Excess charges · sim.</small><strong id="amount"></strong></div>
+        <div><small>Original failures</small><strong id="fail"></strong></div>
+        <div><small>Retests passed</small><strong id="pass"></strong></div>
+        <div><small>New paths passed</small><strong id="unseen"></strong></div>
+      </section>
+      <article>
+        <div class="title flex">
+          <h2>Journey replay</h2>
+          <div class="controls">
+            <button id="desktop">Desktop</button><button id="phone">Phone</button>
+          </div>
+        </div>
+        <div id="families" role="group" aria-label="Checkout scenarios"></div>
+        <div class="workspace">
+          <aside id="people"></aside>
+          <div class="panel" aria-live="polite">
+            <h2 id="who">Selected journey</h2>
+            <p id="story"></p>
+            <small>Recorded actions</small>
+            <div id="path"></div>
+            <div class="pair" id="pair"></div>
+            <p class="receipt" id="receipt"></p>
+          </div>
+        </div>
+      </article>
+      <div id="check"></div>
+      <div class="actions">
+        <a href="events.jsonl" download>Event log ↓</a><a href="report.json" download>Run data ↓</a
+        ><a id="patch" href="candidate.js" download>Proposed code ↓</a>
+      </div>
+      <details>
+        <summary>Checkout screenshots</summary>
+        <div id="shots"></div>
+      </details>
+      <details>
+        <summary>Agent findings and repair</summary>
+        <div>
+          <p id="diagnosis"></p>
+          <p id="review"></p>
+          <pre id="code"></pre>
+        </div>
+      </details>
+      <details>
+        <summary>Overnight exploration</summary>
+        <div id="extra"></div>
+      </details>
+      <details>
+        <summary>Workflow checkpoints</summary>
+        <div id="timeline"></div>
+      </details>
+      <footer>
+        Amounts are simulated US dollars. Every test starts with an empty local order history. No real
+        purchases.
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const fill = (id, v) => {
+        get(id).textContent = v;
+      };
+      const data = JSON.parse(get('data').textContent);
+      const { scan, verification: v, config, analyst, events, gate, explore } = data;
+      const money = (n) => '$' + n.toLocaleString('en-US');
+      const score = (x) => (x ? x.counts.passed + ' / ' + x.counts.total : 'Held');
+      fill('mode', config.live ? 'Live model' : 'Offline reference');
+      fill('run', config.id);
+      fill('amount', money(scan.counts.extraDollars));
+      fill('fail', scan.counts.failed + ' / ' + scan.counts.total);
+      fill('pass', score(v.after));
+      fill('unseen', score(v.unseen));
+      fill(
+        'check',
+        'Local verification · ' +
+          v.status +
+          '    /    SonarQube · ' +
+          (gate?.reason || 'Awaiting candidate analysis') +
+          '    /    No automatic merge',
+      );
+      fill('diagnosis', analyst.text || analyst.reason);
+      fill('code', data.code || v.reason || 'No proposed code');
+      get('patch').hidden = !data.code;
+      fill(
+        'extra',
+        explore
+          ? explore.jobs.toLocaleString() +
+              ' additional journeys on the ' +
+              explore.target +
+              ' in ' +
+              (explore.elapsedMs / 60000).toFixed(1) +
+              ' active minutes. ' +
+              explore.failed +
+              ' failed.'
+          : 'No extended exploration in this run.',
+      );
+      for (const guest of explore?.guests ?? []) {
+        const line = document.createElement('p');
+        line.textContent = guest.scenario
+          ? guest.scenario.name + ' · ' + guest.scenario.story + ' · ' + guest.verdict
+          : 'Guest journey held for review';
+        get('extra').append(line);
+      }
+      for (const ev of events.filter((e) =>
+        ['checkpoint', 'resumed', 'completed', 'progress'].includes(e.kind),
+      )) {
+        const p = document.createElement('p');
+        p.textContent =
+          ev.at.slice(11, 19) +
+          ' UTC · ' +
+          ev.kind +
+          ' ' +
+          (ev.data.next?.join(', ') || ev.data.jobs || '');
+        get('timeline').append(p);
+      }
+      const groups = {
+        race: 'Last seat',
+        outage: 'Lost connection',
+        price: 'Group discount',
+        retry: 'Repeat purchases',
+      };
+      fill(
+        'review',
+        data.trial
+          ? 'First proposal · ' +
+              data.trial.status +
+              ' · Reviewer · ' +
+              data.review +
+              ' · Final verification · ' +
+              v.status
+          : 'First proposal · ' + v.status,
+      );
+      if (explore?.families) {
+        const p = document.createElement('p');
+        p.textContent = Object.entries(explore.families)
+          .map(([family, n]) => groups[family] + ' · ' + n)
+          .join('   /   ');
+        get('extra').append(p);
+      }
+      let profile = 'duel',
+        device = 'desktop';
+      const labels = {
+        navigate: 'Open checkout',
+        buy: 'Book',
+        reload: 'Refresh',
+        twin: 'New tab',
+        again: 'New booking',
+        double: 'Double-click',
+        retry: 'Retry',
+        back: 'Back',
+      };
+      function ticket(row, title) {
+        const el = document.createElement('div');
+        el.className = 'ticket ' + (row ? (row.ok ? 'good' : 'bad') : '');
+        const heading = document.createElement('small'),
+          amount = document.createElement('strong'),
+          body = document.createElement('p');
+        heading.textContent = title;
+        amount.textContent = row ? money(row.orders.reduce((n, o) => n + o.total, 0)) : '—';
+        body.textContent = row
+          ? row.actual + ' ' + (row.actual === 1 ? 'order' : 'orders') + ' · ' + row.status
+          : 'No replay';
+        el.append(heading, amount, body);
+        if (row?.family === 'race') {
+          for (const r of row.receipts) {
+            const receipt = document.createElement('div');
+            receipt.textContent = r.id + ' · ' + r.confirmation;
+            el.append(receipt);
+          }
+        }
+        return el;
+      }
+      function update() {
+        const current = profile + '-' + device;
+        const before = scan.rows.find((r) => r.id === current);
+        const after = v.after?.rows.find((r) => r.id === current);
+        for (const key of ['desktop', 'phone']) get(key).setAttribute('aria-pressed', key === device);
+        for (const b of get('people').children) {
+          b.setAttribute('aria-pressed', b.dataset.user === profile);
+          const trace = scan.rows.find((r) => r.id === b.dataset.user + '-' + device);
+          b.lastElementChild.textContent = trace.status;
+        }
+        const headlines = {
+          race: before.seats === 1 ? 'Two buyers, one seat' : 'Two buyers, two seats',
+          outage: before.loss === 'after' ? 'Receipt lost after booking' : 'Disconnected before booking',
+          price: money(before.expectedTotal) + ' expected for ' + before.qty + ' tickets',
+          retry:
+            before.name + ' wanted ' + before.expected + (before.expected === 1 ? ' order' : ' orders'),
+        };
+        fill('who', headlines[before.family]);
+        fill(
+          'story',
+          before.story +
+            (before.family === 'retry'
+              ? ' ' + before.qty + (before.qty === 1 ? ' ticket' : ' tickets') + ' per booking.'
+              : ''),
+        );
+        get('path').replaceChildren();
+        const showStep = (step, tag) => {
+          for (const button of get('path').querySelectorAll('button'))
+            button.setAttribute('aria-pressed', button === tag);
+          const confirmation = step.confirmation || 'No confirmation';
+          fill(
+            'receipt',
+            tag.textContent +
+              ' · ' +
+              confirmation +
+              ' / ' +
+              step.orders +
+              ' saved ' +
+              (step.orders === 1 ? 'order' : 'orders') +
+              ' in the original checkout.',
+          );
+        };
+        before.steps.forEach((step, i) => {
+          const tag = document.createElement('button');
+          tag.textContent = labels[step.action] || step.action;
+          tag.onclick = () => showStep(step, tag);
+          if (i) {
+            const arrow = document.createElement('i');
+            arrow.textContent = before.family === 'race' && i === 2 ? '+' : '→';
+            get('path').append(arrow);
+          }
+          get('path').append(tag);
+        });
+        get('pair').replaceChildren(ticket(before, 'Original'), ticket(after, 'After patch'));
+        showStep(before.steps.at(-1), get('path').lastElementChild);
+        get('shots').replaceChildren();
+        for (const [phase, title] of [
+          ['before', 'Original'],
+          [v.phase, 'After patch'],
+        ]) {
+          if (!phase) continue;
+          for (const suffix of before.family === 'race' ? ['', '-B'] : ['']) {
+            const figure = document.createElement('figure'),
+              caption = document.createElement('figcaption'),
+              img = document.createElement('img');
+            caption.textContent =
+              title + (before.family === 'race' ? ' · Buyer ' + (suffix ? 'B' : 'A') : '');
+            img.alt = caption.textContent;
+            img.src = phase + '-' + current + suffix + '.png';
+            figure.append(caption, img);
+            get('shots').append(figure);
+          }
+        }
+      }
+      const colors = ['#e5d9ff', '#ffd7c9', '#b4f4d2', '#cde2ff', '#fce4ac', '#f9cce9', '#d7ede6'];
+      function selectFamily(family) {
+        for (const b of get('families').children)
+          b.setAttribute('aria-pressed', b.dataset.family === family);
+        get('people').replaceChildren();
+        get('people').scrollLeft = 0;
+        const list = scan.rows
+          .filter((x) => !x.mobile && x.family === family)
+          .sort((a, b) => ['bea', 'max'].indexOf(b.profile) - ['bea', 'max'].indexOf(a.profile));
+        profile = list[0].profile;
+        for (const [i, r] of list.entries()) {
+          const b = document.createElement('button');
+          b.dataset.user = r.profile;
+          const face = document.createElement('span');
+          face.className = 'face';
+          face.style.background = colors[i];
+          face.textContent = r.name[0];
+          const label = document.createElement('span');
+          label.textContent = r.status;
+          b.append(face, r.name, label);
+          b.onclick = () => {
+            profile = r.profile;
+            update();
+          };
+          get('people').append(b);
+        }
+        update();
+      }
+      for (const [family, label] of Object.entries(groups)) {
+        const button = document.createElement('button');
+        const rows = scan.rows.filter((r) => r.family === family);
+        const count = document.createElement('span');
+        count.textContent = rows.filter((r) => !r.ok).length + '/' + rows.length + ' failed';
+        button.dataset.family = family;
+        button.append(label, count);
+        button.onclick = () => selectFamily(family);
+        get('families').append(button);
+      }
+      for (const key of ['desktop', 'phone'])
+        get(key).onclick = () => {
+          device = key;
+          update();
+        };
+      selectFamily('race');
+    </script>
+  </body>
+</html>
