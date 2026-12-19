@@ -10,6 +10,7 @@ export async function campaign(ledger, root, minutes, live) {
   if (minutes === 0) return { status: 'skipped' };
 
   const state = ledger.get('explore') || { jobs: 0, failed: 0, elapsedMs: 0, examples: [] };
+  const focus = ledger.get('history')?.focus;
   const verified = ledger.get('tool:verify')?.status === 'verified';
   const original = readFileSync('fixture/book.js', 'utf8');
   const baseline = verified ? join(root, 'candidate.js') : 'fixture/book.js';
@@ -31,7 +32,8 @@ export async function campaign(ledger, root, minutes, live) {
       const n = state.jobs;
       const hour = Math.floor(state.elapsedMs / 3600000);
       const guest = live && state.guests.length <= hour ? await direct(ledger, root, hour, state) : null;
-      const scenario = guest?.scenario ?? variation(n - state.guests.filter((g) => g.scenario).length);
+      const scenario =
+        guest?.scenario ?? scheduled(n - state.guests.filter((g) => g.scenario).length, focus);
       let trace, before;
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
@@ -63,6 +65,7 @@ export async function campaign(ledger, root, minutes, live) {
       const family = scenario.family ?? 'retry';
       state.families ??= {};
       state.families[family] = (state.families[family] ?? 0) + 1;
+      if (scenario.targeted) state.targeted = (state.targeted ?? 0) + 1;
       state.jobs++;
       state.elapsedMs = previous + performance.now() - startTime;
 
@@ -130,4 +133,13 @@ export function variation(n) {
     default:
       return journey(index);
   }
+}
+
+// Insert a focused probe before every full rotation. Keep the regular cases in order.
+export function scheduled(n, focus) {
+  const offset = ['retry', 'race', 'outage', 'price'].indexOf(focus);
+  if (offset < 0) return variation(n);
+  const round = Math.floor(n / 5);
+  if (n % 5 === 0) return { ...variation((round + 11) * 4 + offset), targeted: true };
+  return variation(n - round - 1);
 }

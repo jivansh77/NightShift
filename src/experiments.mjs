@@ -3,7 +3,7 @@ import { office, policies } from './box-office.mjs';
 
 const kioskScript = readFileSync(new URL('../fixture/kiosk.js', import.meta.url), 'utf8');
 
-export async function experiment(browser, scenario, script, screenshot, html) {
+export async function experiment(browser, scenario, script, screenshot, html, capture) {
   const service = office(policies(script), scenario);
   const contexts = [];
   const runBuyer = async (id) => {
@@ -52,7 +52,8 @@ export async function experiment(browser, scenario, script, screenshot, html) {
   try {
     const pages = [await runBuyer('A')];
     if (scenario.family === 'race') pages.push(await runBuyer('B'));
-    return await play(pages, scenario, service, screenshot);
+    const execute = () => play(pages, scenario, service, screenshot);
+    return capture ? await capture(pages, service, execute) : await execute();
   } finally {
     await Promise.all(contexts.map((ctx) => ctx.close()));
   }

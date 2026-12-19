@@ -621,6 +621,12 @@
               v.status
           : 'First proposal · ' + v.status,
       );
+      if (data.memory?.focus) {
+        const p = document.createElement('p');
+        p.textContent = 'Based on ' + data.memory.runs + ' earlier shifts, ' + groups[data.memory.focus] +
+          ' had the highest failure rate. Additional probes run here · ' + (explore?.targeted ?? 0);
+        get('extra').append(p);
+      }
       if (explore?.families) {
         const p = document.createElement('p');
         p.textContent = Object.entries(explore.families)
