@@ -1,3 +1,4 @@
+import { policies } from '../src/box-office.mjs';
 import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -77,7 +78,7 @@ async function record(name, script) {
     const ledger = frames.filter(
       (row, i) => i === 0 || row.orders.length !== frames[i - 1].orders.length,
     );
-    recordings[name] = { status, ledger, receipts: trace.receipts };
+    recordings[name] = { rules: policies(script), status, ledger, receipts: trace.receipts };
     console.log(name, status, ledger);
   } finally {
     rmSync(dir, { recursive: true, force: true });
