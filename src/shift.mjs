@@ -1,3 +1,4 @@
+import { recall, remember } from './memory.mjs';
 import { recordGate } from './approval.mjs';
 import { runPath } from './boundary.mjs';
 import { parseArgs } from 'node:util';
@@ -60,6 +61,8 @@ if (existingConfig) {
   ledger.set('config', config);
 }
 
+const memoryPath = 'runs/' + (live ? 'live' : 'offline') + '-history.sqlite';
+const memory = await ledger.once('history', () => recall(memoryPath));
 const script = readFileSync('fixture/book.js', 'utf8');
 
 try {
@@ -79,6 +82,10 @@ try {
         await new Promise(() => setInterval(() => {}, 1000)); // Wait forever
       }
     },
+  });
+  await ledger.once('remember', () => {
+    remember(memoryPath, id, ledger.get('tool:scout').rows);
+    return { status: 'saved', previousRuns: memory.runs };
   });
   await publish(ledger, root);
   const gate = ledger.get('gate');
