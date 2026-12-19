@@ -19,7 +19,7 @@ export async function runSuite(ledger, root, phase, script, scenarios = matrix()
           script,
           join(root, phase + '-' + scenario.id + '.png'),
         );
-        return { ...scenario, ...assess(scenario, trace), steps: trace.steps, orders: trace.orders };
+        return { ...scenario, ...assess(scenario, trace), ...trace };
       });
 
       rows.push(result);

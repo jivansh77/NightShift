@@ -1,3 +1,4 @@
+import { cases, judge } from './cases.mjs';
 export const personas = [
   {
     id: 'ada',
@@ -52,11 +53,12 @@ export const personas = [
 
 export function matrix() {
   const scenarios = [];
-  for (const p of personas) {
+  for (const p of [...personas, ...cases]) {
     for (const mobile of [false, true]) {
       scenarios.push({
         ...p,
-        qty: mobile ? 2 : 1,
+        family: p.family ?? 'retry',
+        qty: p.qty ?? (mobile ? 2 : 1),
         mobile: mobile,
         id: p.id + '-' + (mobile ? 'phone' : 'desktop'),
         profile: p.id,
@@ -67,6 +69,7 @@ export function matrix() {
 }
 
 export function assess(scenario, trace) {
+  if (scenario.family && scenario.family !== 'retry') return judge(scenario, trace);
   const { orders, steps } = trace;
   const expectedTotal = scenario.expectedIds.length * 18 * scenario.qty;
   const actualTotal = orders.reduce((sum, o) => sum + o.total, 0);
@@ -87,5 +90,31 @@ export function assess(scenario, trace) {
     `Order Confirmed: ${scenario.qty} ticket${scenario.qty === 1 ? '' : 's'} for $${each}`
   )
     status = 'receipt';
-  return { expected, actual, extraDollars: actualTotal - expectedTotal, ok: status === 'pass', status };
+  return {
+    expected,
+    actual,
+    expectedTotal,
+    actualTotal,
+    extraDollars: actualTotal - expectedTotal,
+    ok: status === 'pass',
+    status,
+  };
+}
+
+export function unseen() {
+  return matrix()
+    .filter((p) => !p.mobile)
+    .map((p) => {
+      const stress = { ...p, id: p.profile + '-stress' };
+      switch (p.family) {
+        case 'race':
+          return { ...stress, qty: 2, seats: p.seats === 1 ? 3 : 4 };
+        case 'outage':
+          return { ...stress, drops: 2, qty: 4 };
+        case 'price':
+          return { ...stress, initial: p.initial === 3 ? 4 : 1, qty: p.qty === 2 ? 1 : 4 };
+        default:
+          return { ...stress, qty: 4, actions: [...p.actions, 'twin', 'reload', 'retry'] };
+      }
+    });
 }

@@ -1,3 +1,4 @@
+window.checkoutRules = {"inventory":"commit","recovery":"intent","discount":"current"};
 window.book = function({id, quantity}) {
     const orders = JSON.parse(localStorage.getItem('orders') || '[]');
     const existing = orders.find(order => order.id === id);

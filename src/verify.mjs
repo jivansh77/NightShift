@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { runSuite } from './suite.mjs';
-import { matrix } from './personas.mjs';
+import { validateRules } from './box-office.mjs';
+import { unseen as challenges } from './personas.mjs';
 
 function identifier(node, allowed) {
   return node?.type === 'Identifier' && allowed.includes(node.name);
@@ -68,37 +69,83 @@ export function constrainedFix(source, answer) {
   return source.replace('const order =', insertion + 'const order =');
 }
 
-export async function verify(ledger, root, live, script) {
+function parseProposal(text) {
+  const proposal = JSON.parse(
+    text
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/, ''),
+  );
+  return proposal;
+}
+
+// A revision has authority only over fields whose own retests failed.
+export function scopedRevision(original, revision, rows) {
+  const first = parseProposal(original);
+  const second = parseProposal(revision);
+  const fields = { race: 'inventory', outage: 'recovery', price: 'discount', retry: 'guard' };
+  for (const row of rows) {
+    if (row.ok) continue;
+    const key = fields[row.family];
+    first[key] = second[key];
+  }
+  return JSON.stringify(first);
+}
+
+export function compose(source, text) {
+  const { guard, ...rules } = parseProposal(text);
+  validateRules(rules);
+  const replacement = JSON.stringify({
+    inventory: rules.inventory,
+    recovery: rules.recovery,
+    discount: rules.discount,
+  });
+  const patched = constrainedFix(source, guard);
+  return patched.replace(/^window\.checkoutRules = .+;/, 'window.checkoutRules = ' + replacement + ';');
+}
+
+export async function trial(ledger, root, live, script, revised = false) {
   let candidate;
-  const proposal = ledger.get('agent:engineer');
+  const proposal = ledger.get(revised ? 'agent:reviewer' : 'agent:engineer');
   if (live) {
     if (proposal?.status !== 'completed')
       return { status: 'held', reason: proposal?.reason ?? 'No patch' };
     try {
-      candidate = constrainedFix(script, proposal.text);
+      const rows = revised && ledger.get('tool:trial').after?.rows;
+      const text = rows
+        ? scopedRevision(ledger.get('agent:engineer').text, proposal.text, rows)
+        : proposal.text;
+      candidate = compose(script, text);
     } catch {
       return { status: 'held', reason: 'Edit outside allowed shape' };
     }
   } else candidate = readFileSync('fixture/reference.js', 'utf8');
   writeFileSync(join(root, 'candidate.js'), candidate);
   const digest = createHash('sha256').update(candidate).digest('hex');
-  const extra = matrix()
-    .filter((p) => !p.mobile)
-    .map((p) => ({
-      ...p,
-      id: p.profile + '-stress',
-      qty: 4,
-      actions: [...p.actions, 'twin', 'reload', 'retry'],
-    }));
-  const after = await runSuite(ledger, root, 'after', candidate);
-  const unseen = await runSuite(ledger, root, 'unseen', candidate, extra);
-  const verified =
-    ledger.get('tool:scout').counts.failed > 0 && !after.counts.failed && !unseen.counts.failed;
+  const phase = revised ? 'revised' : 'after';
+  const after = await runSuite(ledger, root, phase, candidate);
   return {
-    status: verified ? 'verified' : 'rejected',
+    status: after.counts.failed ? 'rejected' : 'passed',
     digest,
+    phase,
     source: live ? 'Tirion' : 'offline reference',
     after,
-    unseen,
   };
+}
+
+export async function verify(ledger, root, live, script) {
+  const first = ledger.get('tool:trial');
+  let current = first;
+  if (live && ledger.get('agent:reviewer')?.status === 'completed') {
+    const revision = await trial(ledger, root, live, script, true);
+    if (revision.digest) current = revision;
+    else ledger.event('revision.held', { reason: revision.reason });
+  }
+  if (current.status !== 'passed') return current;
+  const candidate = readFileSync(join(root, 'candidate.js'), 'utf8');
+  if (createHash('sha256').update(candidate).digest('hex') !== current.digest)
+    throw Error('Candidate changed');
+  const unseen = await runSuite(ledger, root, 'unseen', candidate, challenges());
+  const verified = ledger.get('tool:scout').counts.failed > 0 && !unseen.counts.failed;
+  return { ...current, status: verified ? 'verified' : 'rejected', unseen };
 }
