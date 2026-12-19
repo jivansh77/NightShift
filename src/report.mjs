@@ -9,6 +9,7 @@ function save(path, text) {
 export function publish(ledger, root) {
   const verification = ledger.get('tool:verify');
   const report = {
+    memory: ledger.get('history'),
     config: ledger.get('config'),
     scan: ledger.get('tool:scout'),
     analyst: ledger.get('agent:analyst'),
