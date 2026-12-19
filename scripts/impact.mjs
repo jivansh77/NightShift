@@ -19,7 +19,7 @@ try {
     runs: rows.length,
     ranking: rankImpact(rows),
   };
-  writeFileSync('report/impact.js', 'export const impact = ' + JSON.stringify(result, null, 2) + ';\n');
+  writeFileSync('report/impact.json', JSON.stringify(result, null, 2) + '\n');
   console.log(result.ranking[0], rows.filter((r) => !r.ok).length, 'failures');
 } finally {
   await browser.close();

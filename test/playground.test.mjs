@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { simulate } from '../report/simulation.js';
-import { recordings } from '../report/recordings.js';
+import recordings from '../report/recordings.json' with { type: 'json' };
 import { policies } from '../src/box-office.mjs';
 test('the two recordings use the same booking rules as the playground', async () => {
   const live = policies(readFileSync('fixture/book.js', 'utf8'));

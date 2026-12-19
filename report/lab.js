@@ -1,5 +1,5 @@
-import { recordings } from './recordings.js';
-import { impact } from './impact.js';
+import recordings from './recordings.json' with { type: 'json' };
+import impact from './impact.json' with { type: 'json' };
 import { simulate } from './simulation.js';
 const get = (id) => document.getElementById(id);
 const node = (tag, text) => {
