@@ -1,6 +1,6 @@
 # Ghost User
 
-[Try the checkout](https://ghost-user-nightshift.vercel.app/lab.html) · [Replay the morning report](https://ghost-user-nightshift.vercel.app/) · [See the lost task in TodoMVC](https://ghost-user-nightshift.vercel.app/#todos)
+[Try the checkout](https://ghost-user-nightshift.vercel.app/lab.html) · [Start a shift](https://ghost-user-nightshift.vercel.app/) · [Replay the morning report](https://ghost-user-nightshift.vercel.app/morning.html) · [See the lost task in TodoMVC](https://ghost-user-nightshift.vercel.app/morning.html#todos)
 
 Ivy and Ali both got an $18 ticket. The cinema had one seat left.
 
@@ -9,6 +9,12 @@ Open either browser and the checkout looks fine. Put the two receipts next to th
 We built Ghost User for [Night Shift](https://www.wemakedevs.org/hackathons/nightshift) to catch bugs like this while we sleep. It plays both customers in Chromium, checks what the cinema actually saved, then asks Tirion to fix the checkout and tries to break it again.
 
 ![Two confirmations for one seat in the original checkout. After the fix, one buyer sees Sold out.](evidence/morning.png)
+
+## Run your own test online
+
+Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and click **Try a live example**. A fresh Chromium browser will book an $18 ticket. Compare the patient buyer’s one order with the two orders after a double-click. Select a visitor to replay the screenshots.
+
+For your own app, paste the full HTTPS URL of a disposable checkout or list. Download the verification file and publish it at `/ghost-user.txt` on that domain. Choose visitors and a screen size, check the consent box and start the shift. Use **App controls** to point to your buttons and saved records. [Setup and limits](docs/running.md#run-a-hosted-check)
 
 ## What happens outside our cinema?
 
@@ -34,7 +40,7 @@ The second tab can overwrite a change it never saw. Refreshing it helps explain 
 
 The playground runs the [same reservation service](report/office.mjs) as the browser tests. The two videos below the controls show the actual browser sessions for the last seat. In a separate repeatability check, we ran 30 scenarios three times each. Several phone retries added an extra $36 every time. Those are simulated ticket totals.
 
-For your own staging app, [run a probe](docs/running.md#check-your-own-staging-app) for lost list entries or duplicate orders. Only the cinema currently supports automatic repairs.
+For localhost, [run a probe](docs/running.md#check-your-own-staging-app) for lost list entries or duplicate orders. Only the cinema currently supports automatic repairs.
 
 ## Try it locally
 

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Send Ghost User into a staging app. Watch real browser sessions catch duplicate orders and lost list entries."
+    />
+    <title>Ghost User · Start a shift</title>
+    <link rel="icon" href="ghost.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="shift.css" />
+    <script type="module" src="shift.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="top wrap">
+        <a class="brand" href="./"><img alt="" width="36" height="38" src="ghost.svg" />Ghost User</a>
+        <nav><a href="morning.html">Morning report</a><a href="lab.html">Playground</a></nav>
+      </div>
+    </header>
+    <main class="wrap start">
+      <div class="lead">
+        <div>
+          <small>Browser testing &nbsp; / &nbsp; New shift</small>
+          <h1>Send in the ghost.</h1>
+          <p>
+            Watch real browser sessions test what your app saves when people retry or work in two tabs.
+          </p>
+        </div>
+        <button id="example">Try a live example →</button>
+      </div>
+      <div class="layout">
+        <form id="setup">
+          <fieldset id="config">
+            <div class="switch" aria-label="Choose app">
+              <button type="button" id="own" aria-pressed="true">Your app</button
+              ><button type="button" id="sample" aria-pressed="false">Sample app</button>
+            </div>
+            <div id="address">
+              <label for="url">Staging URL</label>
+              <input
+                id="url"
+                type="url"
+                placeholder="https://staging.yourapp.com"
+                autocomplete="off"
+                required
+                maxlength="500"
+              />
+              <p class="fine">Public HTTPS · Signed out · Same-site resources only</p>
+            </div>
+            <div id="examples" hidden>
+              <label for="demo">Test site</label
+              ><select id="demo">
+                <option value="duplicate">Luna Cinema · Checkout</option>
+                <option value="list">Field Notes · Shared list</option>
+              </select>
+            </div>
+            <label for="rule">What should happen?</label>
+            <select id="rule">
+              <option value="duplicate">Only one order on retry</option>
+              <option value="list">Both tasks survive two tabs</option>
+            </select>
+            <details id="wording">
+              <summary>Use your own wording</summary>
+              <label for="goal">Expected behavior</label>
+              <input id="goal" maxlength="180" placeholder="Never charge twice for one booking" />
+              <p class="fine">
+                Use the selected rule in your own words. Ghost User recognizes these two checks by
+                keyword.
+              </p>
+            </details>
+            <details id="advanced">
+              <summary>App controls</summary>
+              <p class="fine" id="help"></p>
+              <div id="inputRow" hidden>
+                <label for="input">Text field selector</label
+                ><input id="input" placeholder="#new-task" maxlength="100" />
+              </div>
+              <label for="button">Button selector</label
+              ><input id="button" placeholder="Find automatically" maxlength="100" />
+              <label for="items">Saved item selector</label
+              ><input id="items" placeholder=".order-row" maxlength="100" />
+              <div id="keyRow">
+                <label for="storage">Or use a localStorage array key</label
+                ><input id="storage" placeholder="orders" maxlength="100" />
+              </div>
+            </details>
+            <div class="split">
+              <b>Visitors</b
+              ><select id="device" aria-label="Screen size">
+                <option>Desktop</option>
+                <option>Phone</option>
+              </select>
+            </div>
+            <div id="visitors"></div>
+            <div id="verify" hidden>
+              <b>Verify this site</b>
+              <p>
+                Publish <button id="proof" type="button">ghost-user.txt ↓</button> at the root of this
+                staging site. Keep this browser open. Remove the file to revoke access.
+              </p>
+              <code id="proofUrl"></code>
+              <label class="agree"
+                ><input id="consent" type="checkbox" />I control this disposable site. It’s safe to
+                create records here. Payments and messages are off.</label
+              >
+            </div>
+          </fieldset>
+          <button id="run" type="submit">Start Night Shift →</button>
+          <button id="stop" type="button" hidden>Stop run</button>
+          <p class="fine" id="privacy">
+            Tests can create real records. Results stay in this tab unless you download them.
+          </p>
+        </form>
+        <section id="live" aria-label="Run report">
+          <div class="livehead">
+            <div>
+              <small id="status">Waiting for a shift</small>
+              <h2 id="title">Browser preview</h2>
+            </div>
+            <span class="pill" id="count">0 / 3</span>
+          </div>
+          <div class="monitor">
+            <div class="bar"><i></i><i></i><i></i><span id="host">Chromium</span></div>
+            <div id="screen">
+              <div id="idle">
+                <img src="ghost.svg" width="88" alt="" />
+                <h3>Your run will appear here</h3>
+                <p>Choose a site or try a sample. No account or API key needed.</p>
+              </div>
+              <img id="shot" alt="Browser screenshot for the selected step" hidden />
+            </div>
+            <div class="controls">
+              <button id="prev" aria-label="Previous screenshot" disabled>←</button
+              ><span id="action">No steps yet</span
+              ><button id="next" aria-label="Next screenshot" disabled>→</button>
+            </div>
+          </div>
+          <div id="message" role="status"></div>
+          <div id="timeline"></div>
+          <div id="outputs" hidden>
+            <button id="replay">Replay steps</button><button id="download">Download report ↓</button
+            ><button id="print">Print / PDF</button>
+          </div>
+        </section>
+      </div>
+      <section class="more">
+        <div>
+          <small>From the overnight run</small>
+          <h2>One seat. Two confirmations.</h2>
+          <p>See how Ghost User found the bug, tested a repair and ran 29,445 more journeys.</p>
+        </div>
+        <a href="morning.html">Read the report →</a>
+      </section>
+    </main>
+  </body>
+</html>
