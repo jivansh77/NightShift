@@ -62,7 +62,7 @@ footer,
 }
 .brand {
   gap: 9px;
-  font: 700 25px Space;
+  font: 700 25px Space, Arial, sans-serif;
   letter-spacing: -1.4px;
   text-decoration: none;
   color: inherit;
@@ -169,7 +169,7 @@ form button:hover {
 }
 .stats b {
   display: block;
-  font: 650 34px/1.15 Space;
+  font: 650 34px/1.15 Space, Arial, sans-serif;
   letter-spacing: -1.8px;
   margin-top: 6px;
 }
@@ -208,7 +208,7 @@ p {
 }
 h1,
 h2 {
-  font-family: Space;
+  font-family: Space, Arial, sans-serif;
 }
 aside {
   padding: 15px 0;
@@ -222,7 +222,7 @@ aside h2 {
 .overline,
 .ticket small,
 .stamp {
-  font: 700 11px/1.4 DM;
+  font: 700 11px/1.4 DM, Arial, sans-serif;
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
@@ -255,7 +255,7 @@ aside h2 {
 .list button[aria-pressed='true']:after {
   content: '›';
   margin-left: auto;
-  font: 22px/1 Space;
+  font: 22px/1 Space, Arial, sans-serif;
 }
 .sideNote {
   font-size: 13px;
@@ -367,7 +367,7 @@ h1 {
   font-size: 10px;
 }
 .ticket strong {
-  font: 700 29px/1.2 Space;
+  font: 700 29px/1.2 Space, Arial, sans-serif;
   letter-spacing: -1.3px;
   display: block;
   margin: 3px 0 2px;
