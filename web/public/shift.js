@@ -1,3 +1,4 @@
+import { schedule } from './watch.js';
 // Only legacy case links on the original report should leave the runner.
 switch (location.hash) {
   case '#duel':
@@ -23,6 +24,11 @@ const text = (tag, value) => {
   return el;
 };
 const visitors = {
+  explore: [
+    ['First visit', 'Check for visible content, heading and overflow'],
+    ['Curious reader', 'Follow up to three visible same-site links'],
+    ['Small phone', 'Repeat the first page at 320 pixels'],
+  ],
   duplicate: [
     ['Patient buyer', 'Click once and wait'],
     ['Impatient buyer', 'Double-click the same button'],
@@ -34,6 +40,8 @@ const visitors = {
     ['Second writer returns', 'Refresh B before it saves'],
   ],
 };
+let fixOptions,
+  autoFix = false;
 let sample = false,
   controller,
   report,
@@ -83,6 +91,8 @@ $('proof').onclick = async () => {
 function configure() {
   const kind = $('rule').value;
   $('demo').value = kind;
+  $('advanced').hidden = sample || kind === 'explore';
+  $('wording').hidden = sample || kind === 'explore';
   $('goal').value = '';
   $('goal').placeholder =
     kind === 'list' ? 'Both notes should survive two tabs' : 'Never charge twice for one booking';
@@ -154,6 +164,8 @@ function show(i) {
   $('idle').hidden = !!frame?.image;
   if (frame?.image) $('shot').src = 'data:image/jpeg;base64,' + frame.image;
   const labels = { buy: 'Book', double: 'Double click', retry: 'Retry', reload: 'Reload' };
+  const counts = report?.kind === 'explore' ? (frame?.issues ?? 0) : frame?.records;
+  const unit = { explore: 'to review', duplicate: 'saved', list: 'visible' }[report?.kind];
   $('action').textContent = frame
     ? position +
       1 +
@@ -162,9 +174,9 @@ function show(i) {
       ' · ' +
       (labels[frame.action] ?? frame.action) +
       ' · ' +
-      frame.records +
+      counts +
       ' ' +
-      (report.kind === 'list' ? 'visible' : 'saved')
+      unit
     : 'Waiting for the browser';
 }
 $('prev').onclick = () => show(position - 1);
@@ -199,6 +211,11 @@ function select(index) {
 }
 function outcome(result) {
   if (!result) return ['Running', ''];
+  if (report.kind === 'explore')
+    return [
+      result.ok ? 'Passed' : 'Review',
+      result.issues.join(' · ') || result.observations.length + ' page(s) checked',
+    ];
   if (result.status === 'inconclusive')
     return ['Unclear', 'No order observed. Check the saved item selector or storage key.'];
   if (report.kind === 'duplicate')
@@ -239,7 +256,13 @@ function complete() {
       ? 'Mismatch found'
       : 'All selected checks passed';
   let summary = failed + ' of ' + results.length + ' journeys differed from the expectation.';
-  if (unclear)
+  if (report.kind === 'explore')
+    summary =
+      results.flatMap((r) => r.observations).length +
+      ' page views checked. ' +
+      failed +
+      ' visitor(s) need review.';
+  else if (unclear)
     summary = 'We couldn’t observe the order count. Check your storage settings before trying again.';
   else if (
     failed &&
@@ -254,14 +277,28 @@ function complete() {
     summary += ' Check whether retries reuse the same purchase ID.';
   message(summary);
   report.summary = summary;
+  if (report.kind === 'list' && results.some((r) => r.missing?.length)) {
+    $('fix').hidden = false;
+    $('fixStatus').textContent = '';
+    $('fixProof').hidden = true;
+  }
   const first = results.findIndex((r) => !r.ok);
   select(first < 0 ? 0 : first);
 }
 function receive(event) {
   const current = report.journeys.at(-1);
   switch (event.type) {
+    case 'repair':
+      report.repair = event.summary;
+      $('beforeShot').src = 'data:image/jpeg;base64,' + event.snapshots.before;
+      $('afterShot').src = 'data:image/jpeg;base64,' + event.snapshots.after;
+      $('line').textContent = '+ ' + event.summary.line;
+      $('fixProof').hidden = false;
+      $('fixStatus').textContent = 'Verified · 3 desktop and 3 phone checks passed';
+      break;
     case 'phase':
-      message(event.message + '…');
+      if ($('tryFix').disabled) $('fixStatus').textContent = event.message + '…';
+      else message(event.message + '…');
       break;
     case 'plan':
       report.journeys.push({ name: report.visitors[event.index], plan: event.plan, frames: [] });
@@ -279,7 +316,7 @@ function receive(event) {
       render();
       break;
     case 'done':
-      complete();
+      if (!report.repair) complete();
       break;
     case 'error':
       throw Error(event.message);
@@ -305,6 +342,7 @@ function payload() {
   if (!chosen.length) throw Error('Choose at least one visitor.');
   const options = {
     demo: sample,
+    kind,
     plans: chosen,
     mobile: $('device').value === 'Phone',
     expect: $('rule').selectedOptions[0].text,
@@ -347,7 +385,23 @@ $('setup').onsubmit = async (e) => {
     message(error.message, true);
     return;
   }
+  if ($('schedule').value !== 'live') {
+    loading(true);
+    $('stop').hidden = true;
+    message('Scheduling browser checks…');
+    try {
+      await schedule(options);
+      message('Scheduled. Check the report above for results.');
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      loading(false);
+    }
+    return;
+  }
   pause();
+  $('fix').hidden = true;
+  fixOptions = options;
   controller = new AbortController();
   loading(true);
   selected = -1;
@@ -384,10 +438,51 @@ $('setup').onsubmit = async (e) => {
   } finally {
     loading(false);
     $('outputs').hidden = !report.journeys.length;
+    if (autoFix && !$('fix').hidden) await testFix();
+    autoFix = false;
   }
 };
-$('example').onclick = () => {
+async function testFix() {
+  if (busy) return;
+  loading(true);
+  $('fixProof').hidden = true;
+  $('tryFix').disabled = true;
+  $('proofRun').disabled = true;
+  controller = new AbortController();
+  $('fix').scrollIntoView({ block: 'center' });
+  try {
+    await stream(
+      await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({ ...fixOptions, repair: true }),
+      }),
+    );
+  } catch (error) {
+    $('fixStatus').textContent = error.message;
+  } finally {
+    message(report.summary);
+    loading(false);
+    $('tryFix').disabled = false;
+    $('proofRun').disabled = false;
+  }
+}
+$('tryFix').onclick = testFix;
+$('proofRun').onclick = () => {
+  if (busy) return;
+  $('rule').value = 'list';
   mode(true);
+  autoFix = true;
+  $('schedule').value = 'live';
+  $('schedule').onchange();
+  $('setup').requestSubmit();
+};
+$('example').onclick = () => {
+  $('rule').value = 'duplicate';
+  mode(true);
+  $('schedule').value = 'live';
+  $('schedule').onchange();
   $('setup').requestSubmit();
 };
 $('stop').onclick = () => controller?.abort();

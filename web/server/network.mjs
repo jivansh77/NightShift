@@ -79,7 +79,7 @@ export function proof(secret, origin) {
       .digest('hex')
   );
 }
-export async function verifiedSite(url, secret, lookup = resolve4, get = read) {
+async function verifyHost(url, secret, lookup, get) {
   const addresses = await lookup(url.hostname);
   if (!addresses.length) throw new PublicError('The staging host has no public IPv4 address.');
   const [ip] = addresses.map(publicAddress);
@@ -88,6 +88,20 @@ export async function verifiedSite(url, secret, lookup = resolve4, get = read) {
     throw new PublicError(
       'Verification failed. Publish the file at ' + url.origin + '/ghost-user.txt and try again.',
     );
+  return ip;
+}
+export async function staticApp(url, secret) {
+  const ip = await verifyHost(url, secret, resolve4, read);
+  const files = await Promise.all(
+    [url, new URL('app.js', url)].map((resource) => read(resource, ip, { limit: 150000 })),
+  );
+  if (files.some((file) => file.status !== 200 || file.headers['content-encoding']))
+    throw new PublicError('Expected a plain HTML page and adjacent app.js.');
+  const [html, source] = files.map((file) => file.body.toString());
+  return { html, source };
+}
+export async function verifiedSite(url, secret, lookup = resolve4, get = read) {
+  const ip = await verifyHost(url, secret, lookup, get);
   let available = 12000000,
     requests = 100;
   return async (route) => {
