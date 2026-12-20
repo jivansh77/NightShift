@@ -130,7 +130,7 @@ function mode(demo) {
   $('wording').hidden = demo;
   $('privacy').textContent = demo
     ? 'Each sample starts with empty storage. No payments or notifications.'
-    : 'Tests can create real records. Results stay in this tab unless you download them.';
+    : 'Tests can create real records. Download live results before leaving this tab.';
   address();
   configure();
 }
@@ -225,6 +225,15 @@ function outcome(result) {
     'Expected 2 tasks · ' + result.actual.length + ' visible after reopening',
   ];
 }
+function repairView(verified) {
+  $('fixTitle').textContent = verified
+    ? 'Both notes survived on the repaired copy'
+    : 'Can Ghost User save both notes?';
+  $('fixHint').hidden = verified;
+  $('tryFix').hidden = verified;
+  $('fixProof').hidden = !verified;
+  $('fixStatus').className = verified ? 'pass' : '';
+}
 function render() {
   $('timeline').replaceChildren();
   let count = 0;
@@ -280,7 +289,7 @@ function complete() {
   if (report.kind === 'list' && results.some((r) => r.missing?.length)) {
     $('fix').hidden = false;
     $('fixStatus').textContent = '';
-    $('fixProof').hidden = true;
+    repairView(false);
   }
   const first = results.findIndex((r) => !r.ok);
   select(first < 0 ? 0 : first);
@@ -293,8 +302,10 @@ function receive(event) {
       $('beforeShot').src = 'data:image/jpeg;base64,' + event.snapshots.before;
       $('afterShot').src = 'data:image/jpeg;base64,' + event.snapshots.after;
       $('line').textContent = '+ ' + event.summary.line;
-      $('fixProof').hidden = false;
+      repairView(true);
+      $('status').textContent = 'Original failed · Repair verified';
       $('fixStatus').textContent = 'Verified · 3 desktop and 3 phone checks passed';
+      $('fix').scrollIntoView({ block: 'nearest' });
       break;
     case 'phase':
       if ($('tryFix').disabled) $('fixStatus').textContent = event.message + '…';
@@ -357,16 +368,18 @@ function payload() {
     options.consent = $('consent').checked;
     for (const key of ['input', 'button', 'items', 'storage']) options[key] = $(key).value.trim();
   }
-  report = {
+  return options;
+}
+function liveReport({ kind, expect, plans: chosen }) {
+  return {
     kind,
     site: sample ? $('demo').selectedOptions[0].text : origin(),
     device: $('device').value,
     at: new Date().toISOString(),
-    expectation: options.expect,
+    expectation: expect,
     visitors: chosen.map((i) => visitors[kind][i][0]),
     journeys: [],
   };
-  return options;
 }
 function loading(active) {
   busy = active;
@@ -374,6 +387,7 @@ function loading(active) {
   $('stop').hidden = !active;
   $('config').disabled = active;
   $('example').disabled = active;
+  $('proofRun').disabled = active;
 }
 $('setup').onsubmit = async (e) => {
   e.preventDefault();
@@ -400,6 +414,7 @@ $('setup').onsubmit = async (e) => {
     return;
   }
   pause();
+  report = liveReport(options);
   $('fix').hidden = true;
   fixOptions = options;
   controller = new AbortController();
@@ -445,9 +460,9 @@ $('setup').onsubmit = async (e) => {
 async function testFix() {
   if (busy) return;
   loading(true);
-  $('fixProof').hidden = true;
   $('tryFix').disabled = true;
-  $('proofRun').disabled = true;
+  $('fixStatus').className = '';
+  $('fixStatus').textContent = 'Reproducing the bug on a copy…';
   controller = new AbortController();
   $('fix').scrollIntoView({ block: 'center' });
   try {
@@ -459,13 +474,14 @@ async function testFix() {
         body: JSON.stringify({ ...fixOptions, repair: true }),
       }),
     );
+    if (!report.repair) throw Error('No repair result arrived. Try again.');
   } catch (error) {
+    $('fixStatus').className = 'fail';
     $('fixStatus').textContent = error.message;
   } finally {
     message(report.summary);
     loading(false);
     $('tryFix').disabled = false;
-    $('proofRun').disabled = false;
   }
 }
 $('tryFix').onclick = testFix;

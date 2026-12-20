@@ -23,12 +23,12 @@
     <main class="wrap start">
       <div class="lead">
         <div>
-          <small>Browser testing &nbsp; / &nbsp; New shift</small>
-          <h1>Send in the ghost.</h1>
-          <p>Explore a staging site, replay a failed purchase or catch changes lost between tabs.</p>
+          <small>Overnight browser testing</small>
+          <h1>Catch bugs while you sleep.</h1>
+          <p>Ghost User visits your site in a real browser. It checks for duplicate orders, lost changes and broken pages. Run it now or schedule hourly visits.</p>
         </div>
         <div class="actions">
-          <button id="proofRun">Watch a repair →</button><button id="example">Try a live example</button>
+          <button id="proofRun">Watch a repair →</button><button id="example">Try a sample checkout</button>
         </div>
       </div>
       <section class="more" id="watch" hidden>
@@ -111,7 +111,7 @@
               <b>Verify this site</b>
               <p>
                 Publish <button id="proof" type="button">ghost-user.txt ↓</button> at the root of this
-                staging site. Keep this browser open. Remove the file to revoke access.
+                staging site. Return in this browser profile. Remove the file to block new visits.
               </p>
               <code id="proofUrl"></code>
               <label class="agree"
@@ -156,8 +156,8 @@
             <div id="screen">
               <div id="idle">
                 <img src="ghost.svg" width="88" alt="" />
-                <h3>Your run will appear here</h3>
-                <p>Choose a site or try a sample. No account or API key needed.</p>
+                <h3>Two tabs, one lost note</h3>
+                <p>Choose <b>Watch a repair</b> to see the bug and test a fix on a sample app. No setup needed.</p>
               </div>
               <img id="shot" alt="Browser screenshot for the selected step" hidden />
             </div>
@@ -170,8 +170,8 @@
           <div id="message" role="status"></div>
           <div id="timeline"></div>
           <section id="fix" hidden>
-            <h3>Can Ghost User save both notes?</h3>
-            <p>
+            <h3 id="fixTitle">Can Ghost User save both notes?</h3>
+            <p id="fixHint">
               Test a one-line edit on an isolated copy. This works for a static list with an adjacent
               app.js and a recognizable localStorage append.
             </p>
@@ -190,8 +190,9 @@
               </div>
               <code id="line"></code>
               <p>
-                The second tab now reads the latest list before appending. This covers sequential saves.
-                Simultaneous writes still need an atomic store.
+                Tab B used an old copy of the list and overwrote A’s note. It now reads the latest list
+                before saving. This protects saves made one after another. Simultaneous writes still need
+                a database or another way to coordinate updates.
               </p>
               <details>
                 <summary>Open a draft PR in your own repository</summary>
