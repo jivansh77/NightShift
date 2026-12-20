@@ -1,3 +1,5 @@
+import { workflowFile } from './workflow-file.mjs';
+import { writeFileSync } from 'node:fs';
 import { copyFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { rejectLink } from '../src/boundary.mjs';
@@ -37,6 +39,12 @@ const app = [
   'package-lock.json',
   'vercel.json',
   'api/run.js',
+  'api/watch.js',
+  'api/worker.js',
+  'server/agents.mjs',
+  'server/fix.mjs',
+  'server/roam.mjs',
+  'server/schedule.mjs',
   'server/connect.mjs',
   'server/runner.mjs',
   'server/fixtures.mjs',
@@ -44,9 +52,11 @@ const app = [
   'server/two-tabs.mjs',
   'public/index.html',
   'public/shift.js',
+  'public/watch.js',
   'public/shift.css',
 ];
 for (const file of assets)
   stage('report/' + file, 'public/' + (file === 'index.html' ? 'morning.html' : file));
 for (const file of app) stage('web/' + file, file);
+writeFileSync(join(dir, 'public/ghost-user.yml'), workflowFile());
 console.log(dir);

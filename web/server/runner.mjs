@@ -1,9 +1,12 @@
+import { roam, samplePage } from './roam.mjs';
 import chromium from '@sparticuz/chromium';
 import { chromium as playwright } from 'playwright-core';
 import { probe, classify } from './connect.mjs';
 import { demoHtml } from './fixtures.mjs';
-import { PublicError, publicURL, verifiedSite } from './network.mjs';
+import { repair } from './fix.mjs';
+import { PublicError, publicURL, verifiedSite, staticApp } from './network.mjs';
 const choices = {
+  explore: ['landing', 'navigation', 'narrow'],
   duplicate: [['buy'], ['double'], ['buy', 'reload', 'retry']],
   list: [null, 'A', 'B'],
 };
@@ -12,7 +15,7 @@ export function settings(data) {
     throw new PublicError('Enter an expectation.');
   let kind;
   try {
-    kind = classify(data.expect);
+    kind = data.kind === 'explore' ? 'explore' : classify(data.expect);
   } catch {
     throw new PublicError(
       'Choose one supported expectation. Try “both tasks survive two tabs” or “one order per retry”.',
@@ -71,15 +74,43 @@ async function launch() {
     },
   });
 }
+function sampleFiles() {
+  const original = demoHtml('list');
+  const parts = original.split('<script>');
+  const source = parts[1].split('</script>')[0];
+  return {
+    html: original.replace('<script>' + source + '</script>', '<script src="app.js"></script>'),
+    source,
+  };
+}
+async function isolateFix(browser, files, emit) {
+  try {
+    const { summary, snapshots } = await repair(browser, files.html, files.source, (message) =>
+      emit({ type: 'phase', message }),
+    );
+    emit({ type: 'repair', summary, snapshots });
+    emit({ type: 'done' });
+  } catch {
+    throw new PublicError(
+      'Held. The repair requires a static page with app.js, a supported localStorage append, and passing retests.',
+    );
+  }
+}
 export async function run(data, emit, signal) {
   const { demo, kind, url, plans, selectors } = settings(data);
   emit({ type: 'phase', message: demo ? 'Preparing the sample app' : 'Checking site ownership' });
-  let handle;
-  if (demo) {
-    handle = (route) =>
-      route.request().url() === url.href
-        ? route.fulfill({ contentType: 'text/html', body: demoHtml(kind) })
-        : route.abort();
+  let handle, files;
+  if (data.repair === true) {
+    if (kind !== 'list') throw new PublicError('Only lost list entries are eligible.');
+    files = demo ? sampleFiles() : await staticApp(url, data.secret);
+  } else if (demo) {
+    handle =
+      kind === 'explore'
+        ? (route) => route.fulfill(samplePage(new URL(route.request().url()).pathname))
+        : (route) =>
+            route.request().url() === url.href
+              ? route.fulfill({ contentType: 'text/html', body: demoHtml(kind) })
+              : route.abort();
   } else {
     try {
       handle = await verifiedSite(url, data.secret);
@@ -97,9 +128,11 @@ export async function run(data, emit, signal) {
   signal.addEventListener('abort', stop, { once: true });
   try {
     if (signal.aborted) return;
+    if (files) return await isolateFix(browser, files, emit);
     let index = 0;
-    await probe(browser, {
-      url: url.href,
+    const exercise = kind === 'explore' ? roam : probe;
+    await exercise(browser, {
+      url: kind === 'explore' ? url : url.href,
       authorized: true,
       expect: data.expect,
       plans,
@@ -109,7 +142,11 @@ export async function run(data, emit, signal) {
       async mount(context) {
         context.setDefaultTimeout(6500);
         await context.routeWebSocket('**/*', (ws) => ws.close());
-        await context.route('**/*', (route) => handle(route).catch(() => route.abort().catch(() => {})));
+        await context.route('**/*', (route) => {
+          if (kind === 'explore' && !['GET', 'HEAD'].includes(route.request().method()))
+            return route.abort();
+          return handle(route).catch(() => route.abort().catch(() => {}));
+        });
         context.on('page', (page) => page.on('popup', (popup) => popup.close().catch(() => {})));
       },
       onPlan(plan) {

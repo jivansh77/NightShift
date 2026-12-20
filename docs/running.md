@@ -83,16 +83,40 @@ Run the original command again with the same ID, options and source. Omega can r
 
 1. Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and paste the exact HTTPS page to test. The runner starts signed out. Use a disposable staging app with no real payments, notifications or sensitive data.
 2. Download **ghost-user.txt** from the form and publish it as a static file at the root of the staging domain. In a Vite or Next app, put the file in `public/` and redeploy. Opening `https://your-host/ghost-user.txt` should display just the verification line.
-3. Return in the same browser profile. Select one of the two expectations, choose visitors, select phone or desktop and confirm permission for test writes. For orders, provide a CSS selector matching each saved order or a localStorage array key. The key defaults to `orders`. For a list, ensure saved text appears on the page. The controls section accepts CSS overrides.
+3. Return in the same browser profile. Select one of the three checks, choose visitors, select phone or desktop and confirm permission for test writes. For orders, provide a CSS selector matching each saved order or a localStorage array key. The key defaults to `orders`. For a list, ensure saved text appears on the page. The controls section accepts CSS overrides.
 4. Start the shift. Each result contains observed steps and screenshots. Select a visitor to replay it. Save the JSON before closing the tab or starting another run. Treat downloads as private. Remove the verification file to revoke new runs.
 
 The verification line binds the staging origin to a random value kept in the visitor’s browser. Only the hash goes in the public file. Each run verifies the file again before starting Chromium. Requests use a pinned public IPv4 address and TLS for the verified hostname. A session supports same-origin GET, HEAD and POST. Redirects, third-party origins, WebSockets and service workers are blocked. The runner does not forward browser cookies or login credentials. Use a directly accessible page without a query string or fragment. Use the CLI for localhost.
 
-The Vercel function streams step screenshots and results to the open page. It starts one fresh browser per run, closes it on completion and stops after about 46 seconds. It caps requests, response bytes and concurrent work per function instance. There is no hosted report database. The short hosted runs do not execute the overnight Omega and Tirion repair workflow or open PRs against visitor sites. Use the cinema workflow above to reproduce those steps.
+The live runner streams screenshots and results to the open page. Each live run has a 46-second limit. **Explore pages and layout** checks the landing page, up to three visible same-origin links, and the landing page at 320 pixels. It checks page load status, headings, visible text and horizontal overflow. Those are review findings. A missing heading, for example, needs human judgment. Navigation uses GET and HEAD only. Use staging data even here, since some sites change state on a GET.
+
+### Scheduled shifts
+
+Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for seven rounds over six hours. This is periodic sampling. The original [overnight log](../evidence/overnight.jsonl) records a different, continuously active cinema run. Scheduled visits may create additional records. The hosted queue accepts ten new shifts per UTC day across the demo site.
+
+Vercel Queues starts fresh browsers even with the tab closed. An Omega planner chooses an approved visitor, the browser also rotates coverage, and a reviewer summarizes results. Each new round repeats the site ownership check. A conditional write in private Vercel Blob storage claims a round before the first visit. An interrupted round with uncertain writes is held. Duplicate delivery cannot replay a completed round. **Stop future checks** leaves an already started visit free to finish.
+
+Reports store visitor labels, outcome counts, device, origin and agent summaries. The browser holds the retrieval key in a secure HttpOnly cookie. A new scheduled run replaces the previous run in this browser. Save the report first. Scheduled reports omit screenshots and page text. The job queue carries the settings and proof needed to repeat the test. A cleanup job is scheduled after 72 hours. The sample-only share link is read-only. The model receives fixed visitor labels, outcome codes, counts and UI issue categories. The report identifies rule-based decisions when the model is unavailable.
+
+An optional [Tirion reviewer](../scripts/relay.mjs) can send a signed-in recommendation for a sample exploration after a round. It runs separately with a deployment-specific relay credential and the private watch key. The next planner can only select a visitor already authorized for the run. No repository token or staging content goes to this relay.
+
+## Repair a separate repository
+
+Ghost User can repair a stale append in a small, static list with `index.html` and `app.js` at the root of a clean GitHub checkout on `main`. The parser looks for an array read from localStorage, an append in a submit or click handler and a save back to the same key. It holds unfamiliar code. It only proposes an edit when the stale-tab failure and both refresh controls match. Six desktop and phone checks must then pass. This addresses sequential stale writes. Use transactional storage for truly concurrent updates.
+
+Run `npm ci` and `npm ci --prefix web` here. With Chromium installed and the GitHub CLI authenticated for the target repo, run
+
+```sh
+cd ../my-list
+node ../NightShift/scripts/repair-repo.mjs
+node ../NightShift/scripts/repair-repo.mjs --publish
+```
+
+The first command only verifies the proposed edit. The second creates a separate branch and draft PR after verifying the current base. No merge is performed. You can also [download the workflow](https://ghost-user-nightshift.vercel.app/ghost-user.yml) after a hosted repair, review it, add it to `.github/workflows/ghost-user.yml` on main and run it from Actions. The repository must permit Actions to create PRs. The workflow uses the repository’s own job token for the publication step. The website tests a copy. It never takes your GitHub token.
 
 ### Build the web deployment
 
-Run `npm ci --prefix web` and `npm test --prefix web` to exercise the serverless browser and ownership checks. Run `npm run build-web` from the repository root to assemble the allowlisted Vercel project under a fresh `runs/vercel-*` directory. Deploy only that directory, using Node 24, no framework or build command, `npm ci --omit=dev` for installation and `public` for output. No AI keys, run ledgers or user secrets are needed. The homepage is the runner. The recorded report lives at `/morning.html`, and the checkout simulator lives at `/lab.html`.
+Run `npm ci --prefix web` and `npm test --prefix web` to exercise the serverless browser and ownership checks. Run `npm run build-web` from the repository root to assemble the allowlisted Vercel project under a fresh `runs/vercel-*` directory. Deploy only that directory, using Node 24, no framework or build command, `npm ci --omit=dev` for installation and `public` for output. For scheduled checks, connect a private Vercel Blob store, enable Vercel Queues and configure GEMINI_API_KEY or Vercel AI Gateway for model access. Live browser checks need no AI credential. The homepage is the runner. The recorded report lives at `/morning.html`, and the checkout simulator lives at `/lab.html`.
 
 ## Check your own staging app
 
