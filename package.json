@@ -21,8 +21,7 @@
     "minimize": "node scripts/minimize.mjs",
     "record": "node scripts/record.mjs",
     "impact": "node scripts/impact.mjs",
-    "build-web": "node scripts/build-web.mjs",
-    "repair-repo": "node scripts/repair-repo.mjs"
+    "build-web": "node scripts/build-web.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

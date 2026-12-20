@@ -104,11 +104,11 @@ export async function investigate(options, history, execute = run, call = infer)
               );
         return { content: step.planner.text };
       }
-      const summary = step.tests.map(({ visitor, status }) => ({ visitor, status }));
+      const summary = step.tests;
       const bad = summary.filter((test) => test.status !== 'pass').length;
       step.reviewer = await decide(
         call,
-        'Give the developer one concrete sentence, under 28 words, about what to check based on these browser test outcomes. Do not infer unobserved results. ' +
+        'Give one concrete developer action in under 28 words. Include the measured issue if available. Do not invent causes. ' +
           JSON.stringify(summary),
         (answer) => {
           if (!answer || answer.length > 360) throw Error('Invalid note');
@@ -143,6 +143,9 @@ export async function investigate(options, history, execute = run, call = infer)
                 expected: r.expected?.length ?? r.expected,
                 actual: r.actual?.length ?? r.actual,
                 findings: r.issues?.length,
+                reasons: r.observations?.flatMap((row) =>
+                  row.issues.map((reason) => reason.slice(0, 70)),
+                ),
               });
             }
           },
