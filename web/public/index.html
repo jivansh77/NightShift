@@ -25,12 +25,22 @@
         <div>
           <small>Browser testing &nbsp; / &nbsp; New shift</small>
           <h1>Send in the ghost.</h1>
-          <p>
-            Watch real browser sessions test what your app saves when people retry or work in two tabs.
-          </p>
+          <p>Explore a staging site, replay a failed purchase or catch changes lost between tabs.</p>
         </div>
-        <button id="example">Try a live example →</button>
+        <div class="actions">
+          <button id="proofRun">Watch a repair →</button><button id="example">Try a live example</button>
+        </div>
       </div>
+      <section class="more" id="watch" hidden>
+        <small id="watchStatus"></small>
+        <h2 id="watchTitle"></h2>
+        <p id="watchMessage" role="status"></p>
+        <div id="rounds"></div>
+        <div class="watchActions">
+          <button id="watchRefresh">Refresh</button> <button id="watchDownload">Download report</button
+          ><button id="watchStop">Stop future checks</button>
+        </div>
+      </section>
       <div class="layout">
         <form id="setup">
           <fieldset id="config">
@@ -54,12 +64,14 @@
               <label for="demo">Test site</label
               ><select id="demo">
                 <option value="duplicate">Luna Cinema · Checkout</option>
+                <option value="explore">Fern Park · Visitor site</option>
                 <option value="list">Field Notes · Shared list</option>
               </select>
             </div>
             <label for="rule">What should happen?</label>
             <select id="rule">
               <option value="duplicate">Only one order on retry</option>
+              <option value="explore">Explore pages and layout</option>
               <option value="list">Both tasks survive two tabs</option>
             </select>
             <details id="wording">
@@ -107,6 +119,23 @@
                 create records here. Payments and messages are off.</label
               >
             </div>
+            <label for="schedule">When to run</label>
+            <select id="schedule">
+              <option value="live">Now · watch live</option>
+              <option value="rehearsal">Rehearsal · two rounds</option>
+              <option value="overnight">Overnight · hourly for six hours</option>
+            </select>
+            <div id="watchConsent" hidden>
+              <p class="fine">
+                Runs in the cloud with Omega. AI reviews use only visitor types and outcomes. Rules take
+                over if Gemini is unavailable. Keep this browser profile to return to your private report
+                for up to 72 hours.
+              </p>
+              <label class="agree"
+                ><input id="repeated" type="checkbox" />I authorize repeated tests. Each visit may create
+                records on my site.</label
+              >
+            </div>
           </fieldset>
           <button id="run" type="submit">Start Night Shift →</button>
           <button id="stop" type="button" hidden>Stop run</button>
@@ -140,6 +169,41 @@
           </div>
           <div id="message" role="status"></div>
           <div id="timeline"></div>
+          <section id="fix" hidden>
+            <h3>Can Ghost User save both notes?</h3>
+            <p>
+              Test a one-line edit on an isolated copy. This works for a static list with an adjacent
+              app.js and a recognizable localStorage append.
+            </p>
+            <button id="tryFix">Generate and test a repair →</button>
+            <p id="fixStatus" role="status"></p>
+            <div id="fixProof" hidden>
+              <div class="compare">
+                <figure>
+                  <img alt="Original list after reopening" id="beforeShot" />
+                  <figcaption>Original · 1 of 2 saved</figcaption>
+                </figure>
+                <figure>
+                  <img alt="Repaired list after reopening" id="afterShot" />
+                  <figcaption>Repair · 2 of 2 saved</figcaption>
+                </figure>
+              </div>
+              <code id="line"></code>
+              <p>
+                The second tab now reads the latest list before appending. This covers sequential saves.
+                Simultaneous writes still need an atomic store.
+              </p>
+              <details>
+                <summary>Open a draft PR in your own repository</summary>
+                <p>
+                  For a static app with index.html and app.js on main, save this workflow in
+                  .github/workflows/ghost-user.yml. Review it, enable pull request creation for Actions
+                  and run it manually on main. It repeats the checks on your code before it opens a PR.
+                </p>
+                <a href="ghost-user.yml" download>Download GitHub workflow ↓</a>
+              </details>
+            </div>
+          </section>
           <div id="outputs" hidden>
             <button id="replay">Replay steps</button><button id="download">Download report ↓</button
             ><button id="print">Print / PDF</button>

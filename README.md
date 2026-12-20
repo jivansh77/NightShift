@@ -10,11 +10,21 @@ We built Ghost User for [Night Shift](https://www.wemakedevs.org/hackathons/nigh
 
 ![Two confirmations for one seat in the original checkout. After the fix, one buyer sees Sold out.](evidence/morning.png)
 
+## Watch a repair
+
+Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and choose **Watch a repair**. Two tabs start with an empty notebook. Each saves one note. When the browser reopens the list, only the second note survives.
+
+Ghost User tries the same sequence twice more. Refreshing the first tab changes nothing. Refreshing the second saves both notes. That narrows the problem down to what the second tab knew when it saved.
+
+The runner refreshes the cached array just before appending, then replays all three sequences on desktop and phone. You can compare the two screenshots and inspect the line that changed. The [repository worker](scripts/repair-repo.mjs) ran the same checks in a separate Field Notes repository and opened a draft PR. It left the original version available for anyone to reproduce the bug.
+
 ## Run your own test online
 
 Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and click **Try a live example**. A fresh Chromium browser will book an $18 ticket. Compare the patient buyer’s one order with the two orders after a double-click. Select a visitor to replay the screenshots.
 
 For your own app, paste the full HTTPS URL of a disposable checkout or list. Download the verification file and publish it at `/ghost-user.txt` on that domain. Choose visitors and a screen size, check the consent box and start the shift. Use **App controls** to point to your buttons and saved records. [Setup and limits](docs/running.md#run-a-hosted-check)
+
+To try a site without a checkout or list, choose **Explore pages and layout**. The Fern Park sample has a broken Help link and a page wider than a small phone. Select **Rehearsal** for two scheduled rounds or **Overnight** for seven rounds spaced an hour apart. You can close the tab and return in the same browser profile.
 
 ## What happens outside our cinema?
 
@@ -40,7 +50,7 @@ The second tab can overwrite a change it never saw. Refreshing it helps explain 
 
 The playground runs the [same reservation service](report/office.mjs) as the browser tests. The two videos below the controls show the actual browser sessions for the last seat. In a separate repeatability check, we ran 30 scenarios three times each. Several phone retries added an extra $36 every time. Those are simulated ticket totals.
 
-For localhost, [run a probe](docs/running.md#check-your-own-staging-app) for lost list entries or duplicate orders. Only the cinema currently supports automatic repairs.
+For localhost, [run a probe](docs/running.md#check-your-own-staging-app) for lost list entries or duplicate orders. Repairs cover the cinema and a specific stale-list pattern in static JavaScript apps. See [repository setup](docs/running.md#repair-a-separate-repository).
 
 ## Try it locally
 
