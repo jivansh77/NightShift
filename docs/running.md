@@ -1,6 +1,31 @@
 # Running Ghost User
 
-From the repository root, run `npm ci` and `npm test`. We tested on Linux with Node 24.22.3 and Chromium. The default run works offline after installation. A run ID identifies a saved experiment, so pick a new one when you change the code or options.
+## Start in the browser
+
+Open [Ghost User](https://ghost-user-nightshift.vercel.app/). You can try all three sample apps without a repository, account or API key. A *visitor* is one sequence of browser actions. A *shift* runs the visitors you select.
+
+1. Click **Watch a repair**. The first two Field Notes tests lose a note. The third refreshes the second tab before it saves and keeps both notes. Scroll to the two screenshots. A passing repair shows two notes and six successful retests on a copy. You can [open a draft PR separately](#repair-a-separate-repository).
+2. Select **Sample app** and **Luna Cinema · Checkout**. Keep the three visitors selected, choose **Now · watch live**, then **Start Night Shift**. The patient buyer saves one order. The other two each save two. Click a failed row and **Replay steps**. Each visitor gets a fresh checkout.
+3. Change **Test site** to **Fern Park · Visitor site** and start another live shift. The first page opens. The Help link returns 404 and the page extends 94 pixels beyond a narrow screen. **Review** means inspect the finding. Ghost User does not change these pages.
+4. To try the agents, leave Fern Park selected and choose **Rehearsal · two rounds**. Allow repeated tests and start the shift. Once the scheduled report appears, close the tab. Return to the homepage in the same browser profile after about a minute. Look above the form for **2 / 2 rounds**, the devices tested and who planned and reviewed each round. Use **Refresh** if the second round is still running.
+
+**Where did my results go?** The live preview belongs to the current tab. Download it before starting another live test. The scheduled report appears above the form on the homepage. [Morning report](https://ghost-user-nightshift.vercel.app/morning.html) always opens the recorded cinema experiment. [Playground](https://ghost-user-nightshift.vercel.app/lab.html) lets you change the cinema rules yourself. Try one seat, then two, and click **Run both checkouts** each time. The repair should still allow two legitimate bookings.
+
+For your own app, follow [site verification](#run-a-hosted-check) or [test localhost](#check-your-own-staging-app).
+
+## Run the cinema locally
+
+Use Linux with Node 22.18 or newer, npm and Chromium. We tested with Node 24.22.3. Set `CHROMIUM_PATH` if the executable is outside `/usr/bin/chromium`. Run from the repository root.
+
+```sh
+npm ci
+npm run shift -- --id first-show
+npm run report -- first-show
+```
+
+Open [the local report](http://127.0.0.1:3000) and look for **Offline reference**, 17 original failures, 30 passed retests and 15 new paths passed. The report server only serves this cinema run. Stop it with Ctrl+C. The browser tests run locally and use the included repair. **Awaiting candidate commit** means the local code has no proposed commit for SonarQube to check.
+
+Reuse an ID to resume the same job. For a fresh run, change the ID in both commands. Changing the code or options under a saved ID causes `Drift detected`. Run `npm test` for the local suite and `npm run evidence` to check the archived six-hour log.
 
 ## Generate a repair
 
@@ -23,10 +48,11 @@ Each Tirion call allows one model request with an estimated $0.50 session limit.
 
 ## Reproduce the crash
 
-Run the following in a separate shell from the overnight shift.
+Use a new ID for each rehearsal. In a Bash terminal at the repository root, start a separate offline run and pause it just before the first retest.
 
 ```sh
-node src/shift.mjs --id unplug --pause-before trial &
+id="unplug-$(date +%s)"
+node src/shift.mjs --id "$id" --pause-before trial &
 pid=$!
 ```
 
@@ -35,11 +61,12 @@ Wait for `READY`. The engineer’s result is now saved. In the same shell, run
 ```sh
 kill -KILL "$pid"
 wait "$pid" || true
-node src/shift.mjs --id unplug
-npm run report -- unplug
+node src/shift.mjs --id "$id"
+grep -E '"kind":"resumed"|"kind":"started".*"key":"agent:engineer"|"kind":"completed"' "runs/$id/events.jsonl"
+npm run report -- "$id"
 ```
 
-For a live rehearsal, add `--live` to both Node commands. The Omega journal holds the workflow checkpoint. SQLite holds individual results. Look for the resume event in `runs/unplug/events.jsonl` and one start for each completed agent call. The automated recovery test kills the runner later, just before final verification.
+The three matching log lines should show a single engineer start, a resume at `trial` and a completed workflow. Omega saves the next step and SQLite stores completed results. For a Tirion rehearsal, add `--live` to both Node commands. A separate automated test, `node --test test/recovery.test.mjs`, kills a worker later, just before final verification.
 
 ## Review a candidate
 
@@ -84,7 +111,7 @@ Run the original command again with the same ID, options and source. Omega can r
 1. Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and paste the exact HTTPS page to test. The runner starts signed out. Use a disposable staging app with no real payments, notifications or sensitive data.
 2. Download **ghost-user.txt** from the form and publish it as a static file at the root of the staging domain. In a Vite or Next app, put the file in `public/` and redeploy. Opening `https://your-host/ghost-user.txt` should display just the verification line.
 3. Return in the same browser profile. Select one of the three checks, choose visitors, select phone or desktop and confirm permission for test writes. For orders, provide a CSS selector matching each saved order or a localStorage array key. The key defaults to `orders`. For a list, ensure saved text appears on the page. The controls section accepts CSS overrides.
-4. Start the shift. Each result contains observed steps and screenshots. Select a visitor to replay it. Save the JSON before closing the tab or starting another run. Treat downloads as private. Remove the verification file to revoke new runs.
+4. Choose **Now · watch live** and start the shift. Select a visitor to replay the steps and screenshots. Save the JSON before closing the tab or starting another run. Treat downloads as private. For [scheduled shifts](#scheduled-shifts), keep the file online until the last round. Remove it to revoke new runs.
 
 The verification line binds the staging origin to a random value kept in the visitor’s browser. Only the hash goes in the public file. Each run verifies the file again before starting Chromium. Requests use a pinned public IPv4 address and TLS for the verified hostname. A session supports same-origin GET, HEAD and POST. Redirects, third-party origins, WebSockets and service workers are blocked. The runner does not forward browser cookies or login credentials. Use a directly accessible page without a query string or fragment. Use the CLI for localhost.
 

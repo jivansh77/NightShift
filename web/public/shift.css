@@ -73,6 +73,7 @@ nav a:hover {
 }
 .lead p {
   font-size: 16px;
+  max-width: 66ch;
 }
 #example,
 .more a {
@@ -501,6 +502,11 @@ summary {
   align-items: center;
   flex-wrap: wrap;
 }
+@media (min-width: 980px) {
+  .actions {
+    flex-shrink: 0;
+  }
+}
 #proofRun,
 #tryFix {
   padding: 12px 16px;
@@ -522,7 +528,12 @@ summary {
 }
 #fixStatus {
   font-weight: 700;
+}
+#fixStatus.pass {
   color: var(--green);
+}
+#fixStatus.fail {
+  color: var(--red);
 }
 #fix code {
   display: block;
