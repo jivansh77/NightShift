@@ -9,7 +9,8 @@ export default async function handler(req, res) {
   )
     return res.status(403).end();
   if (!req.body || JSON.stringify(req.body).length > 3000) return res.status(400).end();
-  const { key, action, options } = req.body;
+  const { action, options } = req.body;
+  const key = req.body.key ?? req.cookies?.['__Host-ghost-watch'];
   try {
     if (action === 'advice')
       return res.status(200).json(await advise(key, req.body.advice, req.headers['x-relay-key']));
@@ -17,16 +18,22 @@ export default async function handler(req, res) {
     const result = ['overnight', 'rehearsal'].includes(action)
       ? await start(options, action)
       : await report(key, action === 'stop');
-    res.status(200).json(result);
+    if (result.key) {
+      res.setHeader(
+        'Set-Cookie',
+        '__Host-ghost-watch=' +
+          result.key +
+          '; Path=/; Max-Age=259200; Secure; SameSite=Strict; HttpOnly',
+      );
+    }
+    res.status(200).json({ state: result.state, share: result.share });
   } catch (error) {
     if (!(error instanceof PublicError)) console.error('Watch failed', error.name, error.statusCode);
-    res
-      .status(400)
-      .json({
-        message:
-          error instanceof PublicError
-            ? error.message
-            : 'The scheduler could not complete the request. Check verification or retry later.',
-      });
+    res.status(400).json({
+      message:
+        error instanceof PublicError
+          ? error.message
+          : 'The scheduler could not complete the request. Check verification or retry later.',
+    });
   }
 }

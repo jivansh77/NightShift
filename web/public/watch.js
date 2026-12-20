@@ -1,5 +1,5 @@
 const get = (id) => document.getElementById(id);
-const storage = 'ghost-watch-key';
+const storage = 'ghost-has-run';
 const sample = new URLSearchParams(location.search).get('sample');
 let timer;
 const node = (tag, label) => {
@@ -14,14 +14,14 @@ async function request(action, options) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      key: sample || localStorage.getItem(storage),
+      key: sample || undefined,
       action: sample ? 'sample' : action,
       options,
     }),
   });
   const result = await response.json();
   if (!response.ok) throw Error(result.message || 'Could not read the scheduled report');
-  if (result.key) localStorage.setItem(storage, result.key);
+  if (!sample && ['rehearsal', 'overnight'].includes(action)) localStorage.setItem(storage, 'yes');
   return result.state;
 }
 function render(state) {
@@ -48,7 +48,9 @@ function render(state) {
     item.append(node('b', time(row.started) + ' · ' + row.device));
     const labels = row.tests.map((t) => {
       const counts = t.expected !== undefined ? ' (' + t.actual + '/' + t.expected + ' saved)' : '';
-      return t.visitor + ' · ' + t.status + counts;
+      return (
+        t.visitor + ' · ' + t.status + counts + (t.reasons?.length ? ' · ' + t.reasons.join(', ') : '')
+      );
     });
     item.append(node('p', labels.join('   /   ')), node('p', row.reviewer.text));
     item.append(
@@ -101,7 +103,7 @@ export async function schedule(options) {
   get('watch').scrollIntoView({ block: 'start' });
 }
 try {
-  if (sample || localStorage.getItem(storage)) refresh();
+  if (sample || localStorage.getItem(storage)) void refresh();
 } catch {
   get('schedule').disabled = true;
 }

@@ -47,6 +47,6 @@ ${worker
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
           GH_TOKEN: \${{ github.token }}
-        run: node "$RUNNER_TEMP/repair.mjs" --repo "$GITHUB_WORKSPACE" --publish
+        run: node "$RUNNER_TEMP/repair.mjs" --publish
 `;
 }

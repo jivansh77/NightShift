@@ -96,7 +96,7 @@ Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for 
 
 Vercel Queues starts fresh browsers even with the tab closed. An Omega planner chooses an approved visitor, the browser also rotates coverage, and a reviewer summarizes results. Each new round repeats the site ownership check. A conditional write in private Vercel Blob storage claims a round before the first visit. An interrupted round with uncertain writes is held. Duplicate delivery cannot replay a completed round. **Stop future checks** leaves an already started visit free to finish.
 
-Reports store visitor labels, outcome counts, device, origin and agent summaries. The browser keeps the retrieval key locally. Scheduled reports omit screenshots and page text. The job queue carries the settings and proof needed to repeat the test. A cleanup job is scheduled after 72 hours. The sample-only share link is read-only. The model receives fixed visitor labels and statuses. The report identifies rule-based decisions when the model is unavailable.
+Reports store visitor labels, outcome counts, device, origin and agent summaries. The browser holds the retrieval key in a secure HttpOnly cookie. A new scheduled run replaces the previous run in this browser. Save the report first. Scheduled reports omit screenshots and page text. The job queue carries the settings and proof needed to repeat the test. A cleanup job is scheduled after 72 hours. The sample-only share link is read-only. The model receives fixed visitor labels, outcome codes, counts and UI issue categories. The report identifies rule-based decisions when the model is unavailable.
 
 An optional [Tirion reviewer](../scripts/relay.mjs) can send a signed-in recommendation for a sample exploration after a round. It runs separately with a deployment-specific relay credential and the private watch key. The next planner can only select a visitor already authorized for the run. No repository token or staging content goes to this relay.
 
@@ -107,8 +107,9 @@ Ghost User can repair a stale append in a small, static list with `index.html` a
 Run `npm ci` and `npm ci --prefix web` here. With Chromium installed and the GitHub CLI authenticated for the target repo, run
 
 ```sh
-npm run repair-repo -- --repo ../my-list
-npm run repair-repo -- --repo ../my-list --publish
+cd ../my-list
+node ../NightShift/scripts/repair-repo.mjs
+node ../NightShift/scripts/repair-repo.mjs --publish
 ```
 
 The first command only verifies the proposed edit. The second creates a separate branch and draft PR after verifying the current base. No merge is performed. You can also [download the workflow](https://ghost-user-nightshift.vercel.app/ghost-user.yml) after a hosted repair, review it, add it to `.github/workflows/ghost-user.yml` on main and run it from Actions. The repository must permit Actions to create PRs. The workflow uses the repository’s own job token for the publication step. The website tests a copy. It never takes your GitHub token.

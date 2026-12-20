@@ -1,13 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
-import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { repair } from '../web/server/fix.mjs';
 const {
-  values: { repo, publish },
-} = parseArgs({ options: { repo: { type: 'string' }, publish: { type: 'boolean' } } });
-if (!repo) throw Error('Pass --repo with the local checkout directory');
-const cwd = resolve(repo);
+  values: { publish },
+} = parseArgs({ options: { publish: { type: 'boolean' } } });
+const cwd = process.cwd();
 const git = (...args) => execFileSync('/usr/bin/git', args, { cwd, encoding: 'utf8' });
 const remote = git('remote', 'get-url', 'origin').trim();
 const match = /^https:\/\/github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?$/.exec(remote);
