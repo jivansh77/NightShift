@@ -141,10 +141,14 @@ function mode(demo, site) {
   $('url').disabled = !own;
   $('publicSite').hidden = !site;
   $('rule').disabled = !!site;
+  $('idle').querySelector('h3').textContent = site ? site.name : 'Two tabs, one lost note';
+  $('idle').querySelector('p').textContent = site
+    ? 'Click Start Night Shift to test this site in a fresh browser.'
+    : 'Choose Watch a repair to see the bug and test a fix on a sample app. No setup needed.';
   if (site) {
     $('site').value = site.id;
     $('visit').href = site.url;
-    $('visit').textContent = 'Open ' + new URL(site.url).hostname + ' ↗';
+    $('visit').textContent = 'Open ' + new URL(site.url).hostname + ' →';
     $('siteTip').textContent = site.tip;
     $('rule').value = site.kind;
   }
@@ -326,7 +330,7 @@ function receive(event) {
   const current = report.journeys.at(-1);
   switch (event.type) {
     case 'regressions':
-      showTests(event.cases, save);
+      showTests(event.cases, save, selectedSite);
       break;
     case 'export-error':
       showTests([], save);
