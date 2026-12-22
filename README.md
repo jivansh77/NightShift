@@ -4,6 +4,19 @@
 
 Ghost User tests what a website **actually saved** after someone clicked twice, lost their connection or used two tabs. It runs real browsers while you’re away. You can replay a live check or come back to a summary of scheduled visits.
 
+## Try it on a separate site
+
+Open a site yourself, then follow its **Test with Ghost User** link and click **Start Night Shift**. The runner opens the public URL in a fresh browser and checks the outcome. You can also select **Live sites** on the homepage.
+
+| Open the site | Try this yourself | Run it in Ghost User |
+| --- | --- | --- |
+| [TodoMVC](https://todomvc-nightshift.vercel.app/) | Open two tabs before adding a task in each with Enter. Reload. | [Check for a lost task](https://ghost-user-nightshift.vercel.app/?site=todo) |
+| [Luna Cinema](https://luna-cinema-nightshift.vercel.app/) | Double-click Book and count the simulated tickets. | [Check for duplicates](https://ghost-user-nightshift.vercel.app/?site=luna) |
+| [Fern Park](https://fern-park-nightshift.vercel.app/) | Open Help or narrow the screen. | [Check the pages](https://ghost-user-nightshift.vercel.app/?site=fern) |
+| [Field Notes](https://field-notes-nightshift.vercel.app/) | Open two tabs before saving a note in each. Reload. | [Test and repair a copy](https://ghost-user-nightshift.vercel.app/?site=notes) |
+
+TodoMVC runs the [upstream Knockout application code](https://github.com/tastejs/todomvc/blob/ff43b02e59dfa604386bb382034b2cd07c2bcd8a/examples/knockoutjs/js/app.js) on our own deployment. We added a link back to the runner, served dependencies locally and omitted the optional learning sidebar. We built the other three sites to demonstrate specific failures. No payment goes through and the data stays in each browser.
+
 ## Start with two tabs
 
 Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and click **Watch a repair**. Leave the URL blank. The button starts a fresh test of our sample notebook, Field Notes.
