@@ -1,3 +1,4 @@
+import { sites } from './sites.js';
 import { showTests } from './exports.js';
 import { schedule } from './watch.js';
 // Only legacy case links on the original report should leave the runner.
@@ -43,6 +44,7 @@ const visitors = {
 };
 let fixOptions,
   autoFix = false;
+let selectedSite;
 let sample = false,
   controller,
   report,
@@ -75,11 +77,17 @@ function origin() {
 }
 function address() {
   $('consent').checked = false;
-  $('verify').hidden = sample || !origin();
+  $('verify').hidden = sample || !!selectedSite || !origin();
   $('proofUrl').textContent = origin() + '/ghost-user.txt';
   $('consent').required = !$('verify').hidden;
 }
-$('url').oninput = address;
+$('url').oninput = () => {
+  const matched = sites.find((item) => item.url === $('url').value.trim().replace(/\/?$/, '/'));
+  if (matched) {
+    $('url').value = '';
+    mode(false, matched);
+  } else address();
+};
 $('proof').onclick = async () => {
   try {
     const value = new TextEncoder().encode(origin() + '\n' + getSecret(origin()));
@@ -92,8 +100,8 @@ $('proof').onclick = async () => {
 function configure() {
   const kind = $('rule').value;
   $('demo').value = kind;
-  $('advanced').hidden = sample || kind === 'explore';
-  $('wording').hidden = sample || kind === 'explore';
+  $('advanced').hidden = sample || !!selectedSite || kind === 'explore';
+  $('wording').hidden = sample || !!selectedSite || kind === 'explore';
   $('goal').value = '';
   $('goal').placeholder =
     kind === 'list' ? 'Both notes should survive two tabs' : 'Never charge twice for one booking';
@@ -120,21 +128,36 @@ function configure() {
       : 'Use a page with a single booking button and saved records. We look for Book, Reserve, Buy or Place order. Set the order list selector or a storage key.';
   preview();
 }
-function mode(demo) {
+function mode(demo, site) {
   sample = demo;
-  $('own').setAttribute('aria-pressed', !demo);
+  selectedSite = site;
+  const own = !demo && !site;
+  $('own').setAttribute('aria-pressed', own);
   $('sample').setAttribute('aria-pressed', demo);
+  $('external').setAttribute('aria-pressed', !!site);
   $('examples').hidden = !demo;
-  $('address').hidden = demo;
-  $('url').required = !demo;
-  $('advanced').hidden = demo;
-  $('wording').hidden = demo;
-  $('privacy').textContent = demo
-    ? 'Each sample starts with empty storage. No payments or notifications.'
-    : 'Tests can create real records. Download live results before leaving this tab.';
+  $('address').hidden = !own;
+  $('url').required = own;
+  $('url').disabled = !own;
+  $('publicSite').hidden = !site;
+  $('rule').disabled = !!site;
+  if (site) {
+    $('site').value = site.id;
+    $('visit').href = site.url;
+    $('visit').textContent = 'Open ' + new URL(site.url).hostname + ' ↗';
+    $('siteTip').textContent = site.tip;
+    $('rule').value = site.kind;
+  }
+  $('privacy').textContent = own
+    ? 'Tests can create real records. Download live results before leaving this tab.'
+    : 'Each test runs in a fresh browser. No real payments or notifications.';
   address();
   configure();
 }
+for (const item of sites) $('site').add(new Option(item.name, item.id));
+const openSite = () => mode(false, sites[$('site').selectedIndex]);
+$('site').onchange = openSite;
+$('external').onclick = openSite;
 $('own').onclick = () => mode(false);
 $('sample').onclick = () => mode(true);
 $('demo').onchange = () => {
@@ -287,10 +310,14 @@ function complete() {
     summary += ' Check whether retries reuse the same purchase ID.';
   message(summary);
   report.summary = summary;
-  if (report.kind === 'list' && results.some((r) => r.missing?.length)) {
+  if (fixOptions.site !== 'todo' && report.kind === 'list' && results.some((r) => r.missing?.length)) {
     $('fix').hidden = false;
     $('fixStatus').textContent = '';
     repairView(false);
+  }
+  if (fixOptions.site === 'todo' && failed) {
+    report.summary += ' TodoMVC uses a different storage pattern. Download the regression test below.';
+    message(report.summary);
   }
   const first = results.findIndex((r) => !r.ok);
   select(first < 0 ? 0 : first);
@@ -365,7 +392,8 @@ function payload() {
     mobile: $('device').value === 'Phone',
     expect: $('rule').selectedOptions[0].text,
   };
-  if (!sample) {
+  if (selectedSite) options.site = selectedSite.id;
+  else if (!sample) {
     options.url = $('url').value.trim();
     if ($('goal').value.trim()) {
       options.kind = kind;
@@ -380,7 +408,7 @@ function payload() {
 function liveReport({ kind, expect, plans: chosen }) {
   return {
     kind,
-    site: sample ? $('demo').selectedOptions[0].text : origin(),
+    site: sample ? $('demo').selectedOptions[0].text : (selectedSite?.url ?? origin()),
     device: $('device').value,
     at: new Date().toISOString(),
     expectation: expect,
@@ -514,4 +542,5 @@ $('stop').onclick = () => controller?.abort();
 $('download').onclick = () =>
   save('ghost-run.json', JSON.stringify(report, null, 2), 'application/json');
 $('print').onclick = () => globalThis.print();
-mode(false);
+const requestedSite = new URLSearchParams(location.search).get('site');
+mode(false, sites.find((item) => item.id === requestedSite));

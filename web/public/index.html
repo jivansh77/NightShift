@@ -25,7 +25,7 @@
         <div>
           <small>Overnight browser testing</small>
           <h1>Catch bugs while you sleep.</h1>
-          <p>Ghost User visits your site in a real browser. It checks for duplicate orders, lost changes and broken pages. Download a Playwright test for a failure or schedule hourly visits.</p>
+          <p>Ghost User visits your site in a real browser. It checks for duplicate orders, lost changes and broken pages. Choose <b>Live sites</b> to try a real app or enter your own staging URL.</p>
         </div>
         <div class="actions">
           <button id="proofRun">Watch a repair →</button><button id="example">Try a sample checkout</button>
@@ -46,6 +46,7 @@
           <fieldset id="config">
             <div class="switch" aria-label="Choose app">
               <button type="button" id="own" aria-pressed="true">Your app</button
+              ><button type="button" id="external" aria-pressed="false">Live sites</button
               ><button type="button" id="sample" aria-pressed="false">Sample app</button>
             </div>
             <div id="address">
@@ -59,6 +60,12 @@
                 maxlength="500"
               />
               <p class="fine">Public HTTPS · Signed out · Same-site resources only</p>
+            </div>
+            <div id="publicSite" hidden>
+              <label for="site">Public test site</label>
+              <select id="site"></select>
+              <a id="visit" target="_blank" rel="noopener noreferrer"></a>
+              <p id="siteTip" class="fine"></p>
             </div>
             <div id="examples" hidden>
               <label for="demo">Test site</label

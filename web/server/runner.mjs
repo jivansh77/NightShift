@@ -1,3 +1,4 @@
+import { sites } from '../public/sites.js';
 import { regressionCases } from './regression.mjs';
 import { roam, samplePage } from './roam.mjs';
 import chromium from '@sparticuz/chromium';
@@ -11,6 +12,27 @@ const choices = {
   duplicate: [['buy'], ['double'], ['buy', 'reload', 'retry']],
   list: [null, 'A', 'B'],
 };
+function destination(data, kind) {
+  if (data.site !== undefined) {
+    const site = sites.find((item) => item.id === data.site);
+    if (!site || site.kind !== kind || data.demo || data.url || data.secret)
+      throw new PublicError('Choose a listed site and its supported test.');
+    if (data.repair && site.id !== 'notes')
+      throw new PublicError('Only Field Notes supports this repair.');
+    // Never use the public proof with a request-supplied URL or path.
+    return { demo: false, site, url: new URL(site.url), proofKey: 'public-demo/' + site.id };
+  }
+  if (data.demo === true) return { demo: true, url: new URL('https://example.test/' + kind) };
+  const url = publicURL(data.url);
+  if (
+    data.consent !== true ||
+    typeof data.secret !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(data.secret)
+  )
+    throw new PublicError('Confirm you can run test writes on this site.');
+  return { demo: false, url, proofKey: data.secret };
+}
+
 export function settings(data) {
   if (!data || typeof data.expect !== 'string' || data.expect.length > 220)
     throw new PublicError('Enter an expectation.');
@@ -24,15 +46,7 @@ export function settings(data) {
   }
   if (data.kind && data.kind !== kind)
     throw new PublicError('Your wording describes the other rule. Choose the matching rule above.');
-  const demo = data.demo === true;
-  const url = demo ? new URL('https://example.test/' + kind) : publicURL(data.url);
-  if (
-    !demo &&
-    (data.consent !== true ||
-      typeof data.secret !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(data.secret))
-  )
-    throw new PublicError('Confirm you can run test writes on this site.');
+  const target = destination(data, kind);
   const selected = data.plans;
   if (
     !Array.isArray(selected) ||
@@ -44,12 +58,16 @@ export function settings(data) {
   const plans = choices[kind].filter((_, index) => selected.includes(index));
   const selectors = {};
   for (const key of ['input', 'button', 'items', 'storage']) {
-    if (!data[key] || demo) continue;
+    if (!data[key] || target.demo || target.site) continue;
     if (typeof data[key] !== 'string' || data[key].length > 100 || data[key].includes('>>'))
       throw new PublicError('Use a short CSS selector or storage key.');
     selectors[key] = key === 'storage' ? data[key] : 'css=' + data[key];
   }
-  return { kind, demo, url, plans, selectors };
+  if (target.site?.id === 'todo') {
+    selectors.input = 'css=.new-todo';
+    selectors.items = 'css=.todo-list li label';
+  }
+  return { kind, ...target, plans, selectors };
 }
 let executable;
 async function launch() {
@@ -100,12 +118,12 @@ async function isolateFix(browser, files, emit) {
   }
 }
 export async function run(data, emit, signal) {
-  const { demo, kind, url, plans, selectors } = settings(data);
+  const { demo, kind, url, plans, selectors, proofKey, site } = settings(data);
   emit({ type: 'phase', message: demo ? 'Preparing the sample app' : 'Checking site ownership' });
   let handle, files;
   if (data.repair === true) {
     if (kind !== 'list') throw new PublicError('Only lost list entries are eligible.');
-    files = demo ? sampleFiles() : await staticApp(url, data.secret);
+    files = demo ? sampleFiles() : await staticApp(url, proofKey);
   } else if (demo) {
     handle =
       kind === 'explore'
@@ -116,7 +134,7 @@ export async function run(data, emit, signal) {
               : route.abort();
   } else {
     try {
-      handle = await verifiedSite(url, data.secret);
+      handle = await verifiedSite(url, proofKey);
     } catch (error) {
       if (error instanceof PublicError) throw error;
       throw new PublicError(
@@ -147,7 +165,7 @@ export async function run(data, emit, signal) {
         context.setDefaultTimeout(6500);
         await context.routeWebSocket('**/*', (ws) => ws.close());
         await context.route('**/*', (route) => {
-          if (kind === 'explore' && !['GET', 'HEAD'].includes(route.request().method()))
+          if ((site || kind === 'explore') && !['GET', 'HEAD'].includes(route.request().method()))
             return route.abort();
           return handle(route).catch(() => route.abort().catch(() => {}));
         });

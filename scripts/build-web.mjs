@@ -55,6 +55,7 @@ const app = [
   'server/two-tabs.mjs',
   'public/index.html',
   'public/shift.js',
+  'public/sites.js',
   'public/exports.js',
   'public/watch.js',
   'public/shift.css',
