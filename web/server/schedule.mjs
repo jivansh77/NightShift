@@ -43,10 +43,10 @@ async function reserve() {
   throw new PublicError('Today’s hosted queue is full. Live checks remain available.');
 }
 export async function start(options, mode) {
-  const { url, demo, kind } = settings(options);
+  const { url, demo, kind, proofKey } = settings(options);
   if (!demo) {
     if (!options.repeated) throw new PublicError('Confirm repeated tests.');
-    await verifiedSite(url, options.secret);
+    await verifiedSite(url, proofKey);
   }
   await reserve();
   const key = randomBytes(32).toString('hex');

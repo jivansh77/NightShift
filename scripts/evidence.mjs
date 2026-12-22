@@ -68,4 +68,9 @@ export function recordedRun() {
     .split('\n')
     .map((line) => JSON.parse(line));
 }
-if (import.meta.main) console.log(audit(recordedRun()));
+if (import.meta.main) {
+  const submitted = readFileSync(new URL('../runs/overnight.jsonl', import.meta.url));
+  const archived = readFileSync(new URL('../evidence/overnight.jsonl', import.meta.url));
+  assert.ok(submitted.equals(archived), 'Submission log differs from the reviewed archive');
+  console.log(audit(recordedRun()));
+}

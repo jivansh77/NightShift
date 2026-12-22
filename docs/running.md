@@ -106,6 +106,14 @@ Run `npm run report-data` to recreate `report/results.js` from the reviewed snap
 
 Run the original command again with the same ID, options and source. Omega can restart the survey tool. The local ledger keeps completed jobs and paid calls. A browser action interrupted before its result is saved may run again in a fresh test context. Check the event log for `resumed` before describing a run as uninterrupted. `node --test test/survey.test.mjs` kills a workflow during a simulated survey to exercise this path.
 
+## Test an independent deployment
+
+Choose **Live sites** and select a site. The link under the selector opens the actual site. **Start Night Shift** launches a separate browser against that deployment. The visiting browser starts empty, so it cannot see your manual entries. **Sample app** uses the embedded examples instead. **Your app** keeps the private verification flow below.
+
+Only the four exact [public installations](../web/public/sites.js) opt in to shared runs. Each must serve the expected origin-specific file at `/ghost-user.txt`. The server chooses the URL, controls and supported check. Browser requests for these sites are limited to same-origin GET and HEAD. The Field Notes repair runs on an isolated copy. TodoMVC supports diagnosis and regression tests.
+
+To rebuild the separate static deployments from the repository root, run `npm ci`, `npm ci --prefix web` and `node scripts/build-sites.mjs`. The script prints a fresh directory under `runs/`. Deploy each child directory as a separate static project with `public` as the output folder. Use the listed domains or update the registry before building both the sites and runner. The build checks the upstream TodoMVC HTML and script digests, bundles local dependencies and includes their licenses.
+
 ## Run a hosted check
 
 1. Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and paste the exact HTTPS page to test. The runner starts signed out. Use a disposable staging app with no real payments, notifications or sensitive data.
@@ -154,7 +162,7 @@ Sample downloads always use embedded pages. Download the test from **Your app** 
 
 ### Scheduled shifts
 
-Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for seven rounds over six hours. This is periodic sampling. The original [overnight log](../evidence/overnight.jsonl) records a different, continuously active cinema run. Scheduled visits may create additional records. The hosted queue accepts ten new shifts per UTC day across the demo site.
+Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for seven rounds over six hours. This is periodic sampling. The original [overnight log](../runs/overnight.jsonl) records a different, continuously active cinema run. Scheduled visits may create additional records. The hosted queue accepts ten new shifts per UTC day across the demo site.
 
 Vercel Queues starts fresh browsers even with the tab closed. An Omega planner chooses an approved visitor, the browser also rotates coverage, and a reviewer summarizes results. Each new round repeats the site ownership check. A conditional write in private Vercel Blob storage claims a round before the first visit. An interrupted round with uncertain writes is held. Duplicate delivery cannot replay a completed round. **Stop future checks** leaves an already started visit free to finish.
 
