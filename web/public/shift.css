@@ -603,3 +603,23 @@ summary {
   overflow-wrap: anywhere;
   overflow-y: auto;
 }
+
+#visit {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+#publicSite .fine {
+  font-size: 14px;
+}
+#rule:disabled {
+  opacity: 1;
+  color: var(--grey);
+}
+@media (max-width: 960px) {
+  .switch button {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+}

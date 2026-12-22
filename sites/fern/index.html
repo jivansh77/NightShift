@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fern Park · Trail guide</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f3e7;
+        color: #1c493c;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      nav {
+        background: #133e35;
+        color: #fffbef;
+      }
+      nav div,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      nav div,
+      main,
+      footer {
+        width: min(90%, 900px);
+        margin: auto;
+      }
+      nav div {
+        padding: 19px 0;
+      }
+      strong {
+        font:
+          700 24px Georgia,
+          serif;
+        margin-right: auto;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      nav a {
+        font-size: 14px;
+      }
+      main {
+        margin: 28px auto 20px;
+      }
+      .hero {
+        position: relative;
+        background: linear-gradient(#b8d6ce, #ffe3a6);
+        isolation: isolate;
+        overflow: hidden;
+        border-radius: 22px;
+        padding: clamp(20px, 4vw, 44px);
+        min-height: 300px;
+      }
+      h1 {
+        font:
+          500 clamp(40px, 7.4vw, 72px) / 1 Georgia,
+          serif;
+        letter-spacing: -1.7px;
+        margin: 13px 0;
+      }
+      small {
+        font: 700 11px monospace;
+        letter-spacing: 2px;
+      }
+      .sun {
+        position: absolute;
+        width: 19%;
+        aspect-ratio: 1;
+        right: 12%;
+        top: 15%;
+        background: #fff0b4;
+        border-radius: 50%;
+        z-index: -2;
+      }
+      svg {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 55%;
+        z-index: -1;
+      }
+      .strip {
+        width: 100%;
+        min-width: calc(414px - 5vw);
+        background: #e3e9cf;
+        border-radius: 15px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 18px 20px;
+        margin-top: 18px;
+      }
+      .strip a {
+        padding: 10px 16px;
+        background: #1c493c;
+        color: white;
+        border-radius: 30px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      footer {
+        font-size: 13px;
+        margin-bottom: 25px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div><strong>❋ Fern Park</strong><a href="/plans">Passes</a><a href="/help">Help</a></div>
+    </nav>
+    <main>
+      <div class="hero">
+        <small>VISITOR GUIDE</small>
+        <h1>Good days<br />outdoors.</h1>
+        <div class="sun"></div>
+        <svg viewBox="0 0 900 180" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#78a48c" d="M0 177L180 104L244 134L467 24L526 54L613 16L900 135V180H0Z" />
+          <path fill="#477866" d="M0 116L116 78L258 140L420 80L545 134L771 48L900 66V180H0Z" />
+          <path fill="#244f41" d="M0 93Q310 173 437 148T900 67V180H0Z" />
+          <path
+            fill="#103e35"
+            d="M0 119L51 76L80 130L99 108L130 151Q390 204 684 131L714 86L737 115L778 20L811 97L842 48L900 118V180H0Z"
+          />
+          <path fill="#e9d79f" d="M401 180L512 149L495 145L551 126L513 144L546 150L471 180Z" />
+        </svg>
+      </div>
+      <div class="strip">
+        <div><b>Plan a visit</b><br />Trails open daily · 7 AM to 6 PM</div>
+        <a href="/plans">Trail passes →</a>
+      </div>
+    </main>
+    <footer>
+      Fictional park · Demo site<a href="https://ghost-user-nightshift.vercel.app/?site=fern"
+        >Test with Ghost User →</a
+      >
+    </footer>
+  </body>
+</html>
