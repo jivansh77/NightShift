@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Field Notes · Pocket notebook</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #e5e0f8;
+        color: #26223f;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+        padding: 20px;
+      }
+      main {
+        width: min(100%, 560px);
+        padding: clamp(20px, 5vw, 38px);
+        background: #fffef9;
+        border-radius: 6px 22px 22px 6px;
+        border-left: 9px solid #5741b2;
+        box-shadow:
+          0 3px #d8d5e7,
+          0 6px #fff,
+          0 24px 55px #2a134526;
+        position: relative;
+      }
+      main:before {
+        content: '';
+        width: 20px;
+        height: 46px;
+        background: #fd9168;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+        position: absolute;
+        right: 32px;
+        top: 0;
+      }
+      small {
+        font: 700 11px monospace;
+        letter-spacing: 2px;
+        color: #6251ae;
+      }
+      h1 {
+        font:
+          italic bold clamp(35px, 7vw, 56px) / 1.1 Georgia,
+          serif;
+        letter-spacing: -2px;
+        margin: 7px 0;
+      }
+      p {
+        color: #69657a;
+        font-size: 14px;
+        margin: 6px 0 20px;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+      }
+      input,
+      button {
+        font: inherit;
+        border-radius: 9px;
+        padding: 11px;
+        border: 1px solid #dfd9ee;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        background: #5b43be;
+        color: white;
+        font-weight: 650;
+        padding-inline: 18px;
+      }
+      button:hover {
+        background: #39288e;
+      }
+      ul {
+        min-height: 88px;
+        margin: 17px 0 22px;
+        padding: 0;
+        list-style: none;
+        background: repeating-linear-gradient(transparent 0 43px, #e2dfef 43px 44px);
+      }
+      ul:empty:before {
+        content: 'Your first note will appear here.';
+        font: italic 16px/44px Georgia, serif;
+        color: #746c87;
+      }
+      li {
+        line-height: 44px;
+        overflow-wrap: anywhere;
+      }
+      li:before {
+        content: '✳';
+        margin-right: 10px;
+        color: #6953ba;
+      }
+      footer {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      a {
+        color: #5842a6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>POCKET JOURNAL &nbsp; / &nbsp; 01</small>
+      <h1>Field Notes</h1>
+      <p>Jot down a thought. This notebook stays in this browser.</p>
+      <form>
+        <input
+          aria-label="New note"
+          placeholder="Write a note…"
+          autocomplete="off"
+          required
+          maxlength="240"
+        /><button>Add</button>
+      </form>
+      <ul aria-live="polite"></ul>
+      <footer>
+        <a href="./" target="_blank" rel="noopener">Open a second tab ↗</a
+        ><a href="https://ghost-user-nightshift.vercel.app/?site=notes">Test with Ghost User →</a>
+      </footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

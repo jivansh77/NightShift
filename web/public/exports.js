@@ -14,11 +14,12 @@ function summary(item) {
   );
 }
 
-function details(item) {
+function details(item, site) {
   const command = 'npx playwright test ' + item.filename;
   const commands = ['npm install -D @playwright/test', 'npx playwright install chromium'];
   if (!item.sample) {
-    commands.push("export GHOST_URL='https://staging.example.com/page'");
+    const url = site?.url ?? 'https://staging.example.com/page';
+    commands.push("export GHOST_URL='" + url + "'");
     if (item.writes) commands.push('export GHOST_ALLOW_WRITES=1');
   }
   commands.push(command);
@@ -27,6 +28,11 @@ function details(item) {
   get('specHelp').textContent = item.sample
     ? 'Save the file in a Node project. It includes the broken sample and should fail on the first run.'
     : 'Save the file in your test folder. Replace the example URL with your full staging page. Review selectors and use disposable data.';
+  if (site) {
+    get('specHelp').textContent = 'Save the test in a Node project. These commands run it against ' + site.name + '.';
+    get('specExtra').textContent = 'Expect a failure while the bug is present. Use a fixed deployment to confirm the same test passes.';
+    return;
+  }
   let extra =
     'For CI, commit the spec and lockfile. Run npm ci, install Chromium and run the test on each pull request.';
   if (item.paired)
@@ -37,7 +43,7 @@ function details(item) {
   get('specExtra').textContent = extra;
 }
 
-export function showTests(cases, save) {
+export function showTests(cases, save, site) {
   get('specProblem').hidden = cases.length > 0;
   get('specPanel').hidden = !cases.length;
   get('regressions').hidden = false;
@@ -51,7 +57,7 @@ export function showTests(cases, save) {
     get('specSummary').textContent = summary(item);
     get('specText').textContent = item.spec;
     get('specSave').onclick = () => save(item.filename, item.spec, 'text/javascript');
-    details(item);
+    details(item, site);
   };
   get('specDetails').open = false;
   get('specPreview').open = false;
