@@ -1,3 +1,4 @@
+import { regressionCases } from './regression.mjs';
 import { roam, samplePage } from './roam.mjs';
 import chromium from '@sparticuz/chromium';
 import { chromium as playwright } from 'playwright-core';
@@ -27,7 +28,9 @@ export function settings(data) {
   const url = demo ? new URL('https://example.test/' + kind) : publicURL(data.url);
   if (
     !demo &&
-    (data.consent !== true || typeof data.secret !== 'string' || !/^[a-f0-9]{64}$/.test(data.secret))
+    (data.consent !== true ||
+      typeof data.secret !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(data.secret))
   )
     throw new PublicError('Confirm you can run test writes on this site.');
   const selected = data.plans;
@@ -131,7 +134,8 @@ export async function run(data, emit, signal) {
     if (files) return await isolateFix(browser, files, emit);
     let index = 0;
     const exercise = kind === 'explore' ? roam : probe;
-    await exercise(browser, {
+    const entries = [];
+    const options = {
       url: kind === 'explore' ? url : url.href,
       authorized: true,
       expect: data.expect,
@@ -149,20 +153,60 @@ export async function run(data, emit, signal) {
         });
         context.on('page', (page) => page.on('popup', (popup) => popup.close().catch(() => {})));
       },
+    };
+    await exercise(browser, {
+      ...options,
       onPlan(plan) {
+        entries.push({ plan });
         emit({ type: 'plan', plan, index: index++ });
       },
       async observe(page, step) {
         const jpg = await page.screenshot({ type: 'jpeg', quality: 65, timeout: 3500 });
-        emit({ type: 'frame', ...step, image: jpg.length <= 125000 ? jpg.toString('base64') : null });
+        emit({
+          type: 'frame',
+          ...step,
+          image: jpg.length <= 125000 ? jpg.toString('base64') : null,
+        });
       },
       onResult(result) {
+        entries.at(-1).result = result;
         emit({ type: 'result', result });
       },
     });
+    if (data.exportTests === true && entries.some(({ result }) => !result.ok)) {
+      await exportFailures({ browser, emit, entries, kind, demo, selectors, options, url });
+    }
     emit({ type: 'done' });
   } finally {
     signal.removeEventListener('abort', stop);
     await stop();
+  }
+}
+
+async function exportFailures({ browser, emit, entries, kind, demo, selectors, options, url }) {
+  try {
+    emit({
+      type: 'phase',
+      message:
+        demo && kind !== 'explore'
+          ? 'Checking shorter failures in fresh sample browsers'
+          : 'Building Playwright tests from recorded visits',
+    });
+    const cases = await regressionCases({
+      kind,
+      demo,
+      selectors,
+      entries,
+      viewport: options.viewport,
+      start: url.pathname,
+      replay: async (plan) => {
+        const { rows } = await probe(browser, { ...options, plans: [plan] });
+        return rows[0];
+      },
+    });
+    if (cases.length) emit({ type: 'regressions', cases });
+  } catch {
+    // Export is optional. A replay that fails to finish must not erase live observations.
+    emit({ type: 'export-error' });
   }
 }
