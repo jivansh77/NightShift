@@ -162,7 +162,7 @@ Sample downloads always use embedded pages. Download the test from **Your app** 
 
 ### Scheduled shifts
 
-Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for seven rounds over six hours. This is periodic sampling. The original [overnight log](../evidence/overnight.jsonl) records a different, continuously active cinema run. Scheduled visits may create additional records. The hosted queue accepts ten new shifts per UTC day across the demo site.
+Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for seven rounds over six hours. This is periodic sampling. The original [overnight log](../runs/overnight.jsonl) records a different, continuously active cinema run. Scheduled visits may create additional records. The hosted queue accepts ten new shifts per UTC day across the demo site.
 
 Vercel Queues starts fresh browsers even with the tab closed. An Omega planner chooses an approved visitor, the browser also rotates coverage, and a reviewer summarizes results. Each new round repeats the site ownership check. A conditional write in private Vercel Blob storage claims a round before the first visit. An interrupted round with uncertain writes is held. Duplicate delivery cannot replay a completed round. **Stop future checks** leaves an already started visit free to finish.
 

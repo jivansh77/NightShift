@@ -17,6 +17,12 @@ Open a site yourself, then follow its **Test with Ghost User** link and click **
 
 TodoMVC runs the [upstream Knockout application code](https://github.com/tastejs/todomvc/blob/ff43b02e59dfa604386bb382034b2cd07c2bcd8a/examples/knockoutjs/js/app.js) on our own deployment. We added a link back to the runner, served dependencies locally and omitted the optional learning sidebar. We built the other three sites to demonstrate specific failures. No payment goes through and the data stays in each browser.
 
+## Night Shift evidence
+
+[Morning report](https://ghost-user-nightshift.vercel.app/morning.html) · [Timestamped run log](runs/overnight.jsonl) · [Stop and restart](docs/running.md#reproduce-the-crash) · [Cinema repair PR](https://github.com/jivansh77/NightShift/pull/5) · [Quality gate](https://sonarcloud.io/dashboard?id=jivansh77_NightShift&branch=main)
+
+On December 19, 2026, the unattended browser survey ran from 15:04 to 21:09 UTC. Run `npm run evidence` to check the 363 progress records and the 29,445 completed journeys. Seven optional suggestions were held during this run. The [recovery run](evidence/recovery.jsonl#L69-L73) is a separate experiment.
+
 ## Start with two tabs
 
 Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and click **Watch a repair**. Leave the URL blank. The button starts a fresh test of our sample notebook, Field Notes.
@@ -66,7 +72,7 @@ One part broke. Our guest agent kept suggesting things like entering card detail
 
 | Check it yourself | What to look for |
 | --- | --- |
-| [Overnight log](evidence/overnight.jsonl) · `npm run evidence` | Check the timestamps, job counts and uninterrupted run time. |
+| [Overnight log](runs/overnight.jsonl) · `npm run evidence` | Check the timestamps, job counts and uninterrupted run time. |
 | [Guest replays](evidence/guests.jsonl) · `npm run guests` | Watch the same seven sequences go from `duplicate` to `pass` in the terminal. |
 | [Crash recovery log](evidence/recovery.jsonl#L72) · `node --test test/recovery.test.mjs` | We killed the process. It resumed at the next step without paying for the same model calls twice. |
 
@@ -122,4 +128,6 @@ The playground runs the [same reservation service](report/office.mjs) as the bro
 
 [Try a localhost app](docs/running.md#check-your-own-staging-app) · [Runbook and quality checks](docs/running.md) · [SonarQube](https://sonarcloud.io/dashboard?id=jivansh77_NightShift) · [MIT license](LICENSE)
 
-We used [Tirion](evidence/tirion.jsonl) to write the project. Codex helped with research, integration, the report UI, debugging and tests.
+## AI tools we used
+
+We used [Tirion](evidence/tirion.jsonl) to build the project and propose checkout repairs. We also used ChatGPT for brainstorming and submission planning, and Codex for implementation, integration, debugging, browser tests, documentation and deployment. Google Gemini powered our Tirion calls and the hosted planner and reviewer. The two-tab list repair uses a rule in [the repair worker](web/server/fix.mjs). The browser checks determine whether the change passes.
