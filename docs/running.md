@@ -117,6 +117,41 @@ The verification line binds the staging origin to a random value kept in the vis
 
 The live runner streams screenshots and results to the open page. Each live run has a 46-second limit. **Explore pages and layout** checks the landing page, up to three visible same-origin links, and the landing page at 320 pixels. It checks page load status, headings, visible text and horizontal overflow. Those are review findings. A missing heading, for example, needs human judgment. Navigation uses GET and HEAD only. Use staging data even here, since some sites change state on a GET.
 
+### Save a Playwright regression test
+
+Run **Now · watch live**. After a supported failure, scroll to **Catch this bug next time**. Choose a failing case if several are available. Inspect the steps and code, then click **Download Playwright test**. Save the file in your Playwright test directory. Each file is a standalone test. Scheduled summaries, passing visits and inconclusive results have no download.
+
+- **Field Notes** opens two tabs and checks that each new entry appears exactly once after reopening. The sample file contains both versions of the notebook. Run it first on the original, then with `GHOST_FIXED=1` on the proposed repair.
+- **Order retries** compare the final number of orders to the starting count. A double-click and a separated retry can produce distinct tests.
+- **Page exploration** targets the affected path at the observed screen size. It checks the response and the flagged content, heading or overflow. A direct page test can still fail if you remove the original link. Review whether that destination should remain available.
+
+For a sample notebook or checkout, the runner tries shorter sequences in fresh browsers and repeats the winning case. It keeps the required purchase or both writers and the final read. For your site, Ghost User compares the visits you selected and keeps the shortest matching sequence it has evidence for. It sends no extra staging writes to minimize the test. A staging failure can depend on timing or server state. Run the download before and after your fix to confirm it reproduces.
+
+#### Run on staging
+
+Use Node 22 or newer. In the target repository, install the test runner once. The examples use Bash. Replace the placeholder URL with the full signed-out staging page you tested and use the filename from your download.
+
+```sh
+npm install -D @playwright/test
+npx playwright install chromium
+export GHOST_URL='https://staging.example.org/checkout'
+GHOST_ALLOW_WRITES=1 npx playwright test ghost-duplicate-1.spec.mjs
+```
+
+The export for a real site requires `GHOST_URL` at runtime. It accepts HTTPS or local HTTP. Only order and list tests require the write flag. These tests create records. Use an isolated staging environment and reset its data between runs. The generated test does not use your Ghost User verification file. It includes your control selectors, storage key, viewport and any affected link path. Check them before sharing. The file excludes cookies, screenshots, page source from your site and verification tokens.
+
+#### Keep it in CI
+
+Once the test fails on the broken revision and passes on the fix, commit the spec and your updated package files. Set `GHOST_URL` to the deployment for the revision under test. Set `GHOST_ALLOW_WRITES=1` only in a trusted job with disposable data. Run these steps after that deployment is ready.
+
+```sh
+npm ci
+npx playwright install --with-deps chromium
+npx playwright test ghost-duplicate-1.spec.mjs
+```
+
+Sample downloads always use embedded pages. Download the test from **Your app** for a regression check against your own deployment.
+
 ### Scheduled shifts
 
 Select **Rehearsal** for two rounds about 40 seconds apart or **Overnight** for seven rounds over six hours. This is periodic sampling. The original [overnight log](../evidence/overnight.jsonl) records a different, continuously active cinema run. Scheduled visits may create additional records. The hosted queue accepts ten new shifts per UTC day across the demo site.

@@ -14,6 +14,17 @@ Open [Ghost User](https://ghost-user-nightshift.vercel.app/) and click **Watch a
 
 The red rows describe the original app. The six passing checks describe the edited copy. The website leaves your code alone. A [separate worker](docs/running.md#repair-a-separate-repository) ran these checks in the Field Notes repository and opened a draft pull request for review. It only handles this particular JavaScript list pattern.
 
+## Keep the test that caught it
+
+Under **Catch this bug next time**, click **Download Playwright test**. The Field Notes file includes the original notebook and a copy with the one-line fix. Put the download in a Node project with `@playwright/test` and Chromium installed. Run the same file twice.
+
+```sh
+npx playwright test ghost-list-1.spec.mjs
+GHOST_FIXED=1 npx playwright test ghost-list-1.spec.mjs
+```
+
+The first command should fail because A’s note disappeared. The second should pass. The runner was able to drop the refresh step and reproduce the loss in four steps. [Export a test for your own app](docs/running.md#save-a-playwright-regression-test) to catch the same mistake on a future pull request.
+
 ## Try the other checks
 
 | What you want to see | Where to go | What happens |

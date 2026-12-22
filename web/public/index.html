@@ -25,7 +25,7 @@
         <div>
           <small>Overnight browser testing</small>
           <h1>Catch bugs while you sleep.</h1>
-          <p>Ghost User visits your site in a real browser. It checks for duplicate orders, lost changes and broken pages. Run it now or schedule hourly visits.</p>
+          <p>Ghost User visits your site in a real browser. It checks for duplicate orders, lost changes and broken pages. Download a Playwright test for a failure or schedule hourly visits.</p>
         </div>
         <div class="actions">
           <button id="proofRun">Watch a repair →</button><button id="example">Try a sample checkout</button>
@@ -202,6 +202,32 @@
                   and run it manually on main. It repeats the checks on your code before it opens a PR.
                 </p>
                 <a href="ghost-user.yml" download>Download GitHub workflow ↓</a>
+              </details>
+            </div>
+          </section>
+          <section id="regressions" aria-labelledby="regressionTitle" hidden>
+            <small>Playwright · Regression test</small>
+            <h3 id="regressionTitle">Catch this bug next time</h3>
+            <p id="specProblem" role="status" hidden>
+              Couldn’t confirm a repeatable failure. Try another live run.
+            </p>
+            <div id="specPanel">
+              <div id="specPicker">
+                <label for="specChoice">Choose a failing case</label>
+                <select id="specChoice"></select>
+              </div>
+              <p id="specTrace"></p>
+              <p id="specSummary"></p>
+              <button id="specSave">Download Playwright test ↓</button>
+              <details id="specDetails">
+                <summary>Run locally or in CI</summary>
+                <p id="specHelp"></p>
+                <pre><code id="specCommand"></code></pre>
+                <p id="specExtra"></p>
+              </details>
+              <details id="specPreview">
+                <summary>Inspect test code</summary>
+                <pre><code id="specText"></code></pre>
               </details>
             </div>
           </section>

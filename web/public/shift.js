@@ -1,3 +1,4 @@
+import { showTests } from './exports.js';
 import { schedule } from './watch.js';
 // Only legacy case links on the original report should leave the runner.
 switch (location.hash) {
@@ -297,6 +298,12 @@ function complete() {
 function receive(event) {
   const current = report.journeys.at(-1);
   switch (event.type) {
+    case 'regressions':
+      showTests(event.cases, save);
+      break;
+    case 'export-error':
+      showTests([], save);
+      break;
     case 'repair':
       report.repair = event.summary;
       $('beforeShot').src = 'data:image/jpeg;base64,' + event.snapshots.before;
@@ -414,6 +421,8 @@ $('setup').onsubmit = async (e) => {
     return;
   }
   pause();
+  $('regressions').hidden = true;
+  options.exportTests = true;
   report = liveReport(options);
   $('fix').hidden = true;
   fixOptions = options;
